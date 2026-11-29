@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-%global commit      8dda0a494044d027f710b62c4029c00ec41c2ed5
+%global commit      771487f595067a00a8bbb36ae3ecc75e977bd757
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
-%global snapdate    202611231940
+%global snapdate    202611292157
 # built from the KIO release each Fedora ships: the patched library must match the installed one
 %if 0%{?fedora} >= 45
 %global kio         6.32.0
@@ -115,6 +115,11 @@ EOT
 %config(noreplace) %{_sysconfdir}/xdg/plasma-workspace/env/dialog-ng.sh
 
 %changelog
+* Sun Nov 29 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 6.32.0^202611292157git771487f-1
+- Recent Files tells what happened lately to files and folders (with ng-recent), under its own name in the location bar
+- Selecting a folder in the recent list does not leave the list
+- Recommends ng-recent
+
 * Mon Nov 23 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 6.32.0^202611231940git8dda0a4-1
 - Sidebar readable on light schemes
 
