@@ -72,7 +72,15 @@ follow the language of the desktop.
 
 Part of the NG desktop, with [Dolphin NG](https://github.com/Morzilla/dolphin-ng),
 [Breeze NG](https://github.com/Morzilla/breeze-ng) and [NeoLine](https://github.com/Morzilla/neoline-icons).
-The Breeze NG installer can install it too (part `dialog`).
+The graphical installer of the NG desktop installs it too: it is the tile **Dialog NG** (part `dialog` in the
+terminal installer), built into `~/.local/dialog-ng` and active from the next login. What each page and each part
+does: [Breeze NG → The graphical installer](https://github.com/Morzilla/breeze-ng/blob/ng/NG.md#the-graphical-installer).
+
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/Morzilla/breeze-ng/ng/ng/install-gui.sh)
+```
+
+<img src="https://raw.githubusercontent.com/Morzilla/breeze-ng/ng/ng/screenshots/installer-parts.png" width="560" alt="The graphical installer: the parts to install, with the Dialog NG tile">
 
 ## How it works
 
