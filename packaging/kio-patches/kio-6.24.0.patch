@@ -1,6 +1,6 @@
-diff -ruN -x build kio-6.24.0/src/filewidgets/CMakeLists.txt ../b/kio-6.24.0/src/filewidgets/CMakeLists.txt
---- a/src/filewidgets/CMakeLists.txt	2026-03-07 20:31:18.000000000 +0000
-+++ b/src/filewidgets/CMakeLists.txt	2026-11-20 15:53:43.757797901 +0000
+diff -ruN a/src/filewidgets/CMakeLists.txt b/src/filewidgets/CMakeLists.txt
+--- a/src/filewidgets/CMakeLists.txt	2026-11-29 21:56:24.044635658 +0100
++++ b/src/filewidgets/CMakeLists.txt	2026-11-29 21:56:28.735054236 +0100
 @@ -117,6 +117,7 @@
      KF6::ConfigGui
      KF6::BookmarksWidgets
@@ -9,9 +9,9 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/CMakeLists.txt ../b/kio-6.24.0/src
  )
  
  ecm_generate_headers(KIOFileWidgets_HEADERS
-diff -ruN -x build kio-6.24.0/src/filewidgets/kdiroperator.cpp ../b/kio-6.24.0/src/filewidgets/kdiroperator.cpp
---- a/src/filewidgets/kdiroperator.cpp	2026-03-07 20:31:18.000000000 +0000
-+++ b/src/filewidgets/kdiroperator.cpp	2026-11-20 15:53:43.757978862 +0000
+diff -ruN a/src/filewidgets/kdiroperator.cpp b/src/filewidgets/kdiroperator.cpp
+--- a/src/filewidgets/kdiroperator.cpp	2026-11-29 21:56:24.044783593 +0100
++++ b/src/filewidgets/kdiroperator.cpp	2026-11-29 21:56:28.735225497 +0100
 @@ -874,6 +874,11 @@
          return;
      }
@@ -59,9 +59,9 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kdiroperator.cpp ../b/kio-6.24.0/s
      d->m_previewGenerator = new KFilePreviewGenerator(d->m_itemView);
      d->m_previewGenerator->setPreviewShown(previewShown);
      action(KDirOperator::ShowPreview)->setChecked(previewShown);
-diff -ruN -x build kio-6.24.0/src/filewidgets/kdiroperatordetailview.cpp ../b/kio-6.24.0/src/filewidgets/kdiroperatordetailview.cpp
---- a/src/filewidgets/kdiroperatordetailview.cpp	2026-03-07 20:31:18.000000000 +0000
-+++ b/src/filewidgets/kdiroperatordetailview.cpp	2026-11-20 15:53:43.758139104 +0000
+diff -ruN a/src/filewidgets/kdiroperatordetailview.cpp b/src/filewidgets/kdiroperatordetailview.cpp
+--- a/src/filewidgets/kdiroperatordetailview.cpp	2026-11-29 21:56:24.044838328 +0100
++++ b/src/filewidgets/kdiroperatordetailview.cpp	2026-11-29 21:56:28.735392158 +0100
 @@ -6,6 +6,27 @@
  
  #include "kdiroperatordetailview_p.h"
@@ -110,7 +110,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kdiroperatordetailview.cpp ../b/ki
      if (m_isEmblemClicked) {
          return;
      }
-@@ -158,4 +179,1105 @@
+@@ -158,4 +179,1116 @@
      QTreeView::currentChanged(current, previous);
  }
  
@@ -190,7 +190,8 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kdiroperatordetailview.cpp ../b/ki
 +    }
 +    switch (sorting & QDir::SortByMask) {
 +    case QDir::Time: {
-+        const QDateTime when = item.time(created ? KFileItem::CreationTime : KFileItem::ModificationTime);
++        // (kio-ng: in the list of what happened lately, the day of the event)
++        const QDateTime when = item.time(item.entry().stringValue(KIO::UDSEntry::UDS_EXTRA + 7) == QLatin1String("ngrecent") ? KFileItem::AccessTime : created ? KFileItem::CreationTime : KFileItem::ModificationTime);
 +        const qint64 days = when.isValid() ? when.date().daysTo(QDate::currentDate()) : 9999;
 +        if (days <= 0) {
 +            return ngTr("Today", "Oggi");
@@ -895,10 +896,20 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kdiroperatordetailview.cpp ../b/ki
 +        } else {
 +            meta = item.mimeComment() + QStringLiteral(" · ") + KIO::convertSize(item.size());
 +        }
++        // in the list of what happened lately (ngrecent:/) the line says what happened ("Downloaded from kde.org"), and
++        // the date is the event's
++        const QString happened = item.entry().stringValue(KIO::UDSEntry::UDS_EXTRA + 7) == QLatin1String("ngrecent") ? item.entry().stringValue(KIO::UDSEntry::UDS_COMMENT) : QString();
++        if (!happened.isEmpty()) {
++            meta = happened + (item.isDir() ? QString() : QStringLiteral(" · ") + KIO::convertSize(item.size()));
++        }
 +        // the date the folder is sorted by: of creation when chosen so
 +        const bool created = m_op->property("_ng_created").toBool() && (m_op->sorting() & QDir::SortByMask) == QDir::Time;
-+        const QString ago = ngAgo(item.time(created ? KFileItem::CreationTime : KFileItem::ModificationTime), compact);
-+        const QString changed = created ? ngTr("Created ", "Creato ") : ngTr("Modified ", "Modificato ");
++        // (what happened today says at what time, not "today": that is what tells two of them apart)
++        const QDateTime eventTime = happened.isEmpty() ? QDateTime() : item.time(KFileItem::AccessTime);
++        const QString ago = eventTime.isValid() && eventTime.date() == QDate::currentDate()
++            ? QLocale().toString(eventTime.time(), QLocale::ShortFormat)
++            : ngAgo(item.time(!happened.isEmpty() ? KFileItem::AccessTime : created ? KFileItem::CreationTime : KFileItem::ModificationTime), compact);
++        const QString changed = !happened.isEmpty() ? QString() : created ? ngTr("Created ", "Creato ") : ngTr("Modified ", "Modificato ");
 +        QFont agoBold = smallFont;
 +        agoBold.setWeight(QFont::DemiBold);
 +        const QFontMetricsF agoBoldFm(agoBold);
@@ -1216,9 +1227,9 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kdiroperatordetailview.cpp ../b/ki
 +}
 +
  #include "moc_kdiroperatordetailview_p.cpp"
-diff -ruN -x build kio-6.24.0/src/filewidgets/kdiroperatordetailview_p.h ../b/kio-6.24.0/src/filewidgets/kdiroperatordetailview_p.h
---- a/src/filewidgets/kdiroperatordetailview_p.h	2026-03-07 20:31:18.000000000 +0000
-+++ b/src/filewidgets/kdiroperatordetailview_p.h	2026-11-20 15:53:43.758465801 +0000
+diff -ruN a/src/filewidgets/kdiroperatordetailview_p.h b/src/filewidgets/kdiroperatordetailview_p.h
+--- a/src/filewidgets/kdiroperatordetailview_p.h	2026-11-29 21:56:24.044849274 +0100
++++ b/src/filewidgets/kdiroperatordetailview_p.h	2026-11-29 21:56:28.735787022 +0100
 @@ -8,10 +8,86 @@
  #define KDIROPERATORDETAILVIEW_P_H
  
@@ -1352,9 +1363,9 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kdiroperatordetailview_p.h ../b/ki
  };
  
  #endif
-diff -ruN -x build kio-6.24.0/src/filewidgets/kdirsortfilterproxymodel.cpp ../b/kio-6.24.0/src/filewidgets/kdirsortfilterproxymodel.cpp
---- a/src/filewidgets/kdirsortfilterproxymodel.cpp	2026-03-07 20:31:18.000000000 +0000
-+++ b/src/filewidgets/kdirsortfilterproxymodel.cpp	2026-11-20 15:53:43.776628918 +0000
+diff -ruN a/src/filewidgets/kdirsortfilterproxymodel.cpp b/src/filewidgets/kdirsortfilterproxymodel.cpp
+--- a/src/filewidgets/kdirsortfilterproxymodel.cpp	2026-11-29 21:56:24.044881041 +0100
++++ b/src/filewidgets/kdirsortfilterproxymodel.cpp	2026-11-29 21:56:49.265396710 +0100
 @@ -19,6 +19,37 @@
  #include <kfileitem.h>
  
@@ -1393,12 +1404,23 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kdirsortfilterproxymodel.cpp ../b/
  
  class Q_DECL_HIDDEN KDirSortFilterProxyModel::KDirSortFilterProxyModelPrivate
  {
-@@ -159,6 +190,15 @@
+@@ -159,6 +190,26 @@
  
      const bool isLessThan = (sortOrder() == Qt::AscendingOrder);
  
++    // kio-ng: the list of what happened lately (ngrecent:/, entries with its mark in UDS_EXTRA + 7; KDE's own recent
++    // files also fill UDS_EXTRA and keep the order chosen): the latest first, whatever the
++    // order chosen for folders. Each entry's access time is when its event happened
++    if (leftFileItem.entry().stringValue(KIO::UDSEntry::UDS_EXTRA + 7) == QLatin1String("ngrecent") && rightFileItem.entry().stringValue(KIO::UDSEntry::UDS_EXTRA + 7) == QLatin1String("ngrecent")) {
++        const auto leftWhen = leftFileItem.entry().numberValue(KIO::UDSEntry::UDS_ACCESS_TIME);
++        const auto rightWhen = rightFileItem.entry().numberValue(KIO::UDSEntry::UDS_ACCESS_TIME);
++        if (leftWhen != rightWhen) {
++            return leftWhen > rightWhen ? isLessThan : !isLessThan;
++        }
++    }
++
 +    // kio-ng: items pinned in Dolphin NG come first, whatever the order
-+    if (property("_ng_pinned_first").toBool()) {
++    if (property("_ng_pinned_first").toBool() && leftFileItem.entry().stringValue(KIO::UDSEntry::UDS_EXTRA + 7) != QLatin1String("ngrecent")) {
 +        const bool leftPinned = ngIsPinned(leftFileItem);
 +        const bool rightPinned = ngIsPinned(rightFileItem);
 +        if (leftPinned != rightPinned) {
@@ -1409,7 +1431,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kdirsortfilterproxymodel.cpp ../b/
      // Show hidden files and folders last
      if (d->m_sortHiddenFilesLast) {
          const bool leftItemIsHidden = leftFileItem.isHidden();
-@@ -244,6 +284,15 @@
+@@ -244,6 +295,15 @@
      }
  
      case KDirModel::ModifiedTime: {
@@ -1425,9 +1447,9 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kdirsortfilterproxymodel.cpp ../b/
          QDateTime leftModifiedTime = leftFileItem.time(KFileItem::ModificationTime).toLocalTime();
          QDateTime rightModifiedTime = rightFileItem.time(KFileItem::ModificationTime).toLocalTime();
  
-diff -ruN -x build kio-6.24.0/src/filewidgets/kfileplacesview.cpp ../b/kio-6.24.0/src/filewidgets/kfileplacesview.cpp
---- a/src/filewidgets/kfileplacesview.cpp	2026-03-07 20:31:18.000000000 +0000
-+++ b/src/filewidgets/kfileplacesview.cpp	2026-11-20 15:53:43.758693410 +0000
+diff -ruN a/src/filewidgets/kfileplacesview.cpp b/src/filewidgets/kfileplacesview.cpp
+--- a/src/filewidgets/kfileplacesview.cpp	2026-11-29 21:56:24.045187612 +0100
++++ b/src/filewidgets/kfileplacesview.cpp	2026-11-29 21:56:28.736033153 +0100
 @@ -16,6 +16,7 @@
  #include <QActionGroup>
  #include <QApplication>
@@ -1527,7 +1549,20 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfileplacesview.cpp ../b/kio-6.24.
      painter->setPen(penColor);
      painter->drawText(textRect, Qt::AlignLeft | Qt::AlignBottom, option.fontMetrics.elidedText(category, Qt::ElideRight, textRect.width()));
      painter->restore();
-@@ -1819,7 +1868,8 @@
+@@ -696,8 +745,10 @@
+ 
+ QColor KFilePlacesViewDelegate::textColor(const QStyleOption &option) const
+ {
+-    const QPalette::ColorGroup group = m_view->isActiveWindow() ? QPalette::Active : QPalette::Inactive;
+-    return option.palette.color(group, QPalette::WindowText);
++    // kio-ng: always the active text colour: the scheme's inactive effect faded the places to a grey that could hardly
++    // be read on the dialog's glass sidebar (as in Dolphin NG's sidebar)
++    Q_UNUSED(m_view)
++    return option.palette.color(QPalette::Active, QPalette::WindowText);
+ }
+ 
+ QColor KFilePlacesViewDelegate::baseColor(const QStyleOption &option) const
+@@ -1819,7 +1870,8 @@
          return; // We've nothing to display anyway
      }
  
@@ -1537,7 +1572,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfileplacesview.cpp ../b/kio-6.24.
      const int maxSize = 64;
      QFontMetrics fm = q->fontMetrics();
  
-@@ -1869,6 +1919,8 @@
+@@ -1869,6 +1921,8 @@
          size = minSize;
      } else if (size > maxSize) {
          size = maxSize;
@@ -1546,7 +1581,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfileplacesview.cpp ../b/kio-6.24.
      } else {
          // Make it a multiple of 16
          size &= ~0xf;
-@@ -1913,9 +1965,34 @@
+@@ -1913,9 +1967,47 @@
      int rowCount = placesModel->rowCount();
      QModelIndex current = placesModel->closestItem(m_currentUrl);
  
@@ -1575,17 +1610,38 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfileplacesview.cpp ../b/kio-6.24.
 +        return system.contains(access->filePath()) || QStorageInfo(access->filePath()).device() == homeDevice;
 +    };
 +
++    // kio-ng: "Recent Locations" is not shown: the list of what happened lately ("Recent Files") has the folders too.
++    // RecentLocations=true in dialog-ngrc [View], or Dolphin NG's setting RECENT_LOCATIONS, brings it back
++    // (only where that list is shown: without the ng-recent component, or with the desktop's own "Recent Files" chosen,
++    // the place stays as it was)
++    const bool ngHideLocations = !m_showAll && q->property("_ng_home_disk_box").toBool() && KProtocolInfo::isKnownProtocol(QStringLiteral("ngrecent"))
++        && !KConfig(QStringLiteral("dialog-ngrc")).group(QStringLiteral("View")).readEntry("RecentLocations", false)
++        && !KConfig(QStringLiteral("dialog-ngrc")).group(QStringLiteral("View")).readEntry("RecentLegacy", false)
++        && KConfig(QStringLiteral("dolphinrc")).group(QStringLiteral("DolphinNG")).readEntry("RECENT_LEGACY", QString()) != QLatin1String("1")
++        && KConfig(QStringLiteral("dolphinrc")).group(QStringLiteral("DolphinNG")).readEntry("RECENT_LOCATIONS", QString()) != QLatin1String("1");
++    auto isRecentLocations = [&](const QModelIndex &index) {
++        return ngHideLocations && placesModel->url(index) == QUrl(QStringLiteral("recentlyused:/locations"));
++    };
++
      for (int i = 0; i < rowCount; ++i) {
          QModelIndex index = placesModel->index(i, 0);
 -        if (index != current && placesModel->isHidden(index) && !m_showAll) {
-+        if ((index != current && placesModel->isHidden(index) && !m_showAll) || isHomeDisk(index)) {
++        if ((index != current && placesModel->isHidden(index) && !m_showAll) || isHomeDisk(index) || isRecentLocations(index)) {
              q->setRowHidden(i, true);
          } else {
              q->setRowHidden(i, false);
-diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/src/filewidgets/kfilewidget.cpp
---- a/src/filewidgets/kfilewidget.cpp	2026-03-07 20:31:18.000000000 +0000
-+++ b/src/filewidgets/kfilewidget.cpp	2026-11-20 15:53:43.759036016 +0000
-@@ -64,6 +64,16 @@
+diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
+--- a/src/filewidgets/kfilewidget.cpp	2026-11-29 21:56:24.045287856 +0100
++++ b/src/filewidgets/kfilewidget.cpp	2026-11-29 21:56:49.266164107 +0100
+@@ -48,6 +48,7 @@
+ #include <KLocalizedString>
+ #include <KMessageBox>
+ #include <KMessageWidget>
++#include <QUrlQuery>
+ #include <KSharedConfig>
+ #include <KShell>
+ #include <KStandardActions>
+@@ -64,6 +65,16 @@
  #include <QLayout>
  #include <QLineEdit>
  #include <QLoggingCategory>
@@ -1602,7 +1658,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
  #include <QMenu>
  #include <QMimeDatabase>
  #include <QPushButton>
-@@ -72,6 +82,8 @@
+@@ -72,6 +83,8 @@
  #include <QStandardPaths>
  #include <QTimer>
  #include <QToolBar>
@@ -1611,7 +1667,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
  
  #include <algorithm>
  #include <array>
-@@ -80,6 +92,424 @@
+@@ -80,6 +93,435 @@
  Q_DECLARE_LOGGING_CATEGORY(KIO_KFILEWIDGETS_FW)
  Q_LOGGING_CATEGORY(KIO_KFILEWIDGETS_FW, "kf.kio.kfilewidgets.kfilewidget", QtInfoMsg)
  
@@ -1683,6 +1739,11 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
 +            painter.setCompositionMode(QPainter::CompositionMode_Source);
 +            painter.fillPath(path, window);
 +            painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
++            if (!dark) {
++                // a light scheme: frost over the blur, as Dolphin NG's sidebar (55 %): over a dark wallpaper the card was
++                // a grey-blue and the scheme's dark text on it could hardly be read
++                painter.fillPath(path, QColor(255, 255, 255, 140));
++            }
 +        } else {
 +            const QColor accent = palette().color(QPalette::Highlight);
 +            QLinearGradient gradient(card.topLeft(), card.bottomRight());
@@ -1793,10 +1854,16 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
 +        setCursor(Qt::PointingHandCursor);
 +        setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
 +    }
++    // the chip's name as given: in an application with a main window KDE's accelerator manager writes a "&" into every
++    // button's text ("T&utti"), and this button draws its text itself
++    QString label() const
++    {
++        return KLocalizedString::removeAcceleratorMarker(text());
++    }
 +    QSize sizeHint() const override
 +    {
 +        const QFontMetrics fm(font());
-+        return QSize(9 + (icon().isNull() ? 0 : 22) + (named() ? fm.horizontalAdvance(text()) + 7 : -4) + pillWidth() + 7, qMax(26, fm.height() + 10));
++        return QSize(9 + (icon().isNull() ? 0 : 22) + (named() ? fm.horizontalAdvance(label()) + 7 : -4) + pillWidth() + 7, qMax(26, fm.height() + 10));
 +    }
 +    // when the strip is short of room: the icon and the number only (the name in the tooltip); "All" and the chip that
 +    // is on keep their name
@@ -1804,7 +1871,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
 +    {
 +        if (m_compact != compact) {
 +            m_compact = compact;
-+            setToolTip(compact ? text() : QString());
++            setToolTip(compact ? label() : QString());
 +            updateGeometry();
 +            update();
 +        }
@@ -1847,8 +1914,8 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
 +        const QFontMetrics fm(font());
 +        if (named()) {
 +            painter.setPen(fore);
-+            painter.drawText(QRect(x, 0, width() - x, height()), Qt::AlignVCenter | Qt::AlignLeft, text());
-+            x += fm.horizontalAdvance(text()) + 7;
++            painter.drawText(QRect(x, 0, width() - x, height()), Qt::AlignVCenter | Qt::AlignLeft, label());
++            x += fm.horizontalAdvance(label()) + 7;
 +        } else {
 +            x -= 4;
 +        }
@@ -2036,7 +2103,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
  class KFileWidgetPrivate
  {
  public:
-@@ -222,6 +652,39 @@
+@@ -222,6 +664,40 @@
      QWidget *m_opsWidget = nullptr;
      QVBoxLayout *m_opsWidgetLayout = nullptr;
  
@@ -2044,6 +2111,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
 +    void ngInitFilters();
 +    // kio-ng: the bar of Dialog NG: sort, view, filters, groups (buttons with menus, the choice in their label)
 +    QWidget *ngBar(QWidget *parent);
++    void ngUpdateNewFolder(); // kio-ng: the new folder button also when opening a folder
 +    void ngUpdateBar();
 +    void ngSetView(const QString &mode);
 +    void ngSetGroups(int by);
@@ -2076,7 +2144,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
      QLabel *m_filterLabel = nullptr;
      KUrlNavigator *m_urlNavigator = nullptr;
      KMessageWidget *m_messageWidget = nullptr;
-@@ -356,6 +819,18 @@
+@@ -356,6 +832,18 @@
      : QWidget(parent)
      , d(new KFileWidgetPrivate(this))
  {
@@ -2095,7 +2163,25 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
      QUrl startDir(_startDir);
      // qDebug() << "startDir" << startDir;
      QString filename;
-@@ -1090,10 +1565,8 @@
+@@ -998,7 +1486,16 @@
+ 
+     // Allow single folder selection, so user can click "Open" to open it
+     if (list.length() == 1 && list.first().isDir()) {
+-        setLocationText(list.first().targetUrl());
++        // kio-ng: a folder of a list that is not its own folder (what happened lately, recent files): its name is
++        // written without going to where it is. Going there, as for a folder of the current one, left the list on a
++        // single click, and not through the history: "Back" did not come back to the list
++        const QUrl target = list.first().targetUrl();
++        const QUrl parent = target.adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash);
++        if (!parent.matches(m_ops->url(), QUrl::StripTrailingSlash)) {
++            setLocationText(QList<QUrl>{target});
++            return;
++        }
++        setLocationText(target);
+         return;
+     }
+     // Remove any selected folders from the locations
+@@ -1090,10 +1587,8 @@
      const auto navWidget = new QWidget(m_opsWidget);
      const auto navLayout = new QHBoxLayout(navWidget);
      navLayout->addWidget(m_urlNavigator);
@@ -2108,7 +2194,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
  
      m_messageWidget = new KMessageWidget(q);
      m_messageWidget->setMessageType(KMessageWidget::Error);
-@@ -1149,9 +1622,11 @@
+@@ -1149,9 +1644,11 @@
      initToolbar();
  
      m_opsWidgetLayout->addWidget(m_toolbar);
@@ -2121,7 +2207,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
      m_opsWidgetLayout->addWidget(m_ops);
      m_opsWidgetLayout->addWidget(bottomSparator);
  }
-@@ -1280,32 +1755,72 @@
+@@ -1280,32 +1777,72 @@
      });
      m_bookmarkButton->setMenu(m_bookmarkHandler->menu());
  
@@ -2214,7 +2300,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
  
      m_toolbar->setToolButtonStyle(Qt::ToolButtonIconOnly);
      m_toolbar->setMovable(false);
-@@ -1487,8 +2002,31 @@
+@@ -1487,11 +2024,58 @@
      m_placesDock->setTitleBarWidget(new KDEPrivate::KFileWidgetDockTitleBar(m_placesDock));
  
      m_placesView = new KFilePlacesView(m_placesDock);
@@ -2246,7 +2332,34 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
  
      m_placesView->setObjectName(QStringLiteral("url bar"));
      QObject::connect(m_placesView, &KFilePlacesView::urlChanged, q, [this](const QUrl &url) {
-@@ -1506,11 +2044,12 @@
++        // kio-ng: "Recent Files" is what happened lately to files and folders (created, downloaded, moved, made by an
++        // action of Dolphin NG, opened): the ng-recent component's ngrecent:/, where it is installed. The desktop's own
++        // list, only what applications opened, with RecentLegacy=true in dialog-ngrc [View] or Dolphin NG's setting
++        // (an application that allows only some schemes: the list is offered only if "ngrecent" is one of them, else
++        // the click would lead nowhere)
++        const QStringList allowed = m_ops->supportedSchemes();
++        if (url.scheme() == QLatin1String("recentlyused") && url.path() == QLatin1String("/files") && KProtocolInfo::isKnownProtocol(QStringLiteral("ngrecent"))
++            && (allowed.isEmpty() || allowed.contains(QLatin1String("ngrecent")))
++            && !KConfigGroup(KSharedConfig::openConfig(QStringLiteral("dialog-ngrc")), QStringLiteral("View")).readEntry("RecentLegacy", false)
++            && KConfigGroup(KSharedConfig::openConfig(QStringLiteral("dolphinrc")), QStringLiteral("DolphinNG")).readEntry("RECENT_LEGACY", QString()) != QLatin1String("1")) {
++            // (with the place's name as its title: the location bar shows that, not "ngrecent:")
++            QUrl recent(QStringLiteral("ngrecent:/"));
++            QString title = QStringLiteral("Recent"); // (the name of the place, just below, in every real case)
++            if (auto *places = qobject_cast<KFilePlacesModel *>(m_placesView->model())) {
++                if (const QModelIndex place = places->closestItem(url); place.isValid()) {
++                    title = places->text(place);
++                }
++            }
++            QUrlQuery query;
++            query.addQueryItem(QStringLiteral("title"), title);
++            recent.setQuery(query);
++            enterUrl(recent);
++            return;
++        }
+         enterUrl(url);
+     });
+ 
+@@ -1506,11 +2090,12 @@
      // TODO: KDE5 ### REMOVE THIS when KDirOperator's initial URL (in the c'tor) is gone.
      m_placesView->setUrl(m_url);
  
@@ -2261,7 +2374,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
  
      // Needed for when the dialog is shown with the places panel initially hidden
      setPlacesViewSplitterSizes();
-@@ -1617,6 +2156,663 @@
+@@ -1617,6 +2202,667 @@
      updateTabOrder();
  }
  
@@ -2615,9 +2728,13 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
 +    default:
 +        by = ngLabel(nullptr, nullptr, "Name", "Nome");
 +    }
++    // the list of what happened lately has one order, the latest first, whatever is chosen for folders: no sort button
++    // there (it read "Name" over a list that was not by name, and the order is what the list is for)
++    const bool recent = m_ops->url().scheme() == QLatin1String("ngrecent");
++    m_ngSortButton->setVisible(!recent);
 +    m_ngSortButton->setText(by);
 +    m_ngSortButton->setToolTip(ngLabel(nullptr, nullptr, "Sort: %1", "Ordina: %1").arg(by));
-+    m_ngSortButton->setIcon(QIcon::fromTheme((sorting & QDir::Reversed) ? QStringLiteral("view-sort-descending") : QStringLiteral("view-sort-ascending")));
++    m_ngSortButton->setIcon(QIcon::fromTheme((recent || (sorting & QDir::Reversed)) ? QStringLiteral("view-sort-descending") : QStringLiteral("view-sort-ascending")));
 +
 +    const QString view = m_ngView == QLatin1String("compact") ? ngLabel(nullptr, nullptr, "Compact rows", "Righe compatte")
 +        : m_ngView == QLatin1String("details")                ? ngLabel(nullptr, nullptr, "Details", "Dettagli")
@@ -2925,7 +3042,19 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
  void KFileWidgetPrivate::slotFileFilterChanged()
  {
      m_filterDelayTimer.stop();
-@@ -2015,7 +3211,8 @@
+@@ -1709,8 +2955,10 @@
+     }
+ 
+     if (m_placesView) {
+-        m_placesView->setUrl(url);
++        // (kio-ng: the list of what happened lately belongs to the place "Recent Files")
++        m_placesView->setUrl(url.scheme() == QLatin1String("ngrecent") ? QUrl(QStringLiteral("recentlyused:/files")) : url);
+     }
++    ngUpdateBar(); // (kio-ng: the sort button follows the place, see there)
+ 
+     m_messageWidget->hide();
+ }
+@@ -2015,7 +3263,8 @@
      if (!d->m_hasView) { // delayed view-creation
          Q_ASSERT(d);
          Q_ASSERT(d->m_ops);
@@ -2935,7 +3064,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
          d->m_hasView = true;
  
          connect(d->m_ops->view(), &QAbstractItemView::doubleClicked, this, [this](const QModelIndex &index) {
-@@ -2025,6 +3222,9 @@
+@@ -2025,6 +3274,9 @@
      d->m_ops->clearHistory();
  
      QWidget::showEvent(event);
@@ -2945,7 +3074,15 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
  }
  
  bool KFileWidget::eventFilter(QObject *watched, QEvent *event)
-@@ -2077,6 +3277,24 @@
+@@ -2061,6 +3313,7 @@
+     }
+ 
+     d->updateAutoSelectExtension();
++    d->ngUpdateNewFolder();
+ 
+     // Need to make sure we enable the okButton when expected to do so,
+     // since it's possible we call setMode and setOperationMode in different order.
+@@ -2077,6 +3330,24 @@
      m_ops->setViewConfig(m_configGroup);
      m_ops->readConfig(m_configGroup);
  
@@ -2970,7 +3107,7 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
      // Show or don't show the places panel
      togglePlacesPanel(m_configGroup.readEntry(ShowSpeedbar, true));
  
-@@ -2085,7 +3303,7 @@
+@@ -2085,7 +3356,7 @@
      updateAutoSelectExtension();
  
      // should the URL navigator use the breadcrumb navigation?
@@ -2979,9 +3116,45 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kfilewidget.cpp ../b/kio-6.24.0/sr
  
      // should the URL navigator show the full path?
      m_urlNavigator->setShowFullPath(m_configGroup.readEntry(ShowFullPath, false));
-diff -ruN -x build kio-6.24.0/src/filewidgets/kurlnavigatorbuttonbase.cpp ../b/kio-6.24.0/src/filewidgets/kurlnavigatorbuttonbase.cpp
---- a/src/filewidgets/kurlnavigatorbuttonbase.cpp	2026-03-07 20:31:18.000000000 +0000
-+++ b/src/filewidgets/kurlnavigatorbuttonbase.cpp	2026-11-20 15:53:43.759456850 +0000
+@@ -2197,9 +3468,6 @@
+         // don't use KStandardGuiItem::open() here which has trailing ellipsis!
+         d->m_okButton->setText(i18n("&Open"));
+         d->m_okButton->setIcon(QIcon::fromTheme(QStringLiteral("document-open")));
+-        // hide the new folder actions...usability team says they shouldn't be in open file dialog
+-        d->m_ops->action(KDirOperator::NewFolder)->setEnabled(false);
+-        d->m_toolbar->removeAction(d->m_ops->action(KDirOperator::NewFolder));
+     } else if (mode == Saving) {
+         KGuiItem::assign(d->m_okButton, KStandardGuiItem::save());
+         d->m_okButton->setEnabled(d->currentDirSelectable() || !d->m_locationEdit->lineEdit()->text().isEmpty());
+@@ -2207,6 +3475,7 @@
+     } else {
+         KGuiItem::assign(d->m_okButton, KStandardGuiItem::ok());
+     }
++    d->ngUpdateNewFolder();
+     d->updateLocationWhatsThis();
+     d->updateAutoSelectExtension();
+ 
+@@ -2216,6 +3485,17 @@
+     d->updateFilterText();
+ }
+ 
++// kio-ng: KIO hides the new folder button in a dialog that opens (the usability team's call for files), but a dialog
++// that picks a folder (a download or save location chosen through "Open") needs it: shown when saving, or when the
++// dialog can pick folders. Hidden, not removed, so it keeps its place and look before the options button.
++void KFileWidgetPrivate::ngUpdateNewFolder()
++{
++    QAction *newFolder = m_ops->action(KDirOperator::NewFolder);
++    const bool show = m_operationMode != KFileWidget::Opening || (m_ops->mode() & KFile::Directory);
++    newFolder->setEnabled(show);
++    newFolder->setVisible(show);
++}
++
+ KFileWidget::OperationMode KFileWidget::operationMode() const
+ {
+     return d->m_operationMode;
+diff -ruN a/src/filewidgets/kurlnavigatorbuttonbase.cpp b/src/filewidgets/kurlnavigatorbuttonbase.cpp
+--- a/src/filewidgets/kurlnavigatorbuttonbase.cpp	2026-11-29 21:56:24.045586536 +0100
++++ b/src/filewidgets/kurlnavigatorbuttonbase.cpp	2026-11-29 21:56:28.736925429 +0100
 @@ -10,6 +10,7 @@
  #include <KLocalizedString>
  #include <KUrlNavigator>
@@ -3017,9 +3190,9 @@ diff -ruN -x build kio-6.24.0/src/filewidgets/kurlnavigatorbuttonbase.cpp ../b/k
  
      QColor foregroundColor = palette().color(QPalette::ColorGroup::Normal, QPalette::Text);
  
-diff -ruN -x build kio-6.24.0/src/kioworkers/CMakeLists.txt ../b/kio-6.24.0/src/kioworkers/CMakeLists.txt
---- a/src/kioworkers/CMakeLists.txt	2026-03-07 20:31:18.000000000 +0000
-+++ b/src/kioworkers/CMakeLists.txt	2026-11-20 15:54:06.686319889 +0000
+diff -ruN a/src/kioworkers/CMakeLists.txt b/src/kioworkers/CMakeLists.txt
+--- a/src/kioworkers/CMakeLists.txt	2026-11-29 21:56:24.046652319 +0100
++++ b/src/kioworkers/CMakeLists.txt	2026-11-29 21:57:04.262355219 +0100
 @@ -2,7 +2,7 @@
  
  add_subdirectory( file )

@@ -45,6 +45,7 @@ Rules-Requires-Root: no
 Package: dialog-ng
 Architecture: any
 Depends: ${misc:Depends}, ${shlibs:Depends}, libkf6kiofilewidgets6
+Recommends: ng-recent
 Description: KDE file dialog with quick filters, cards and the NG look
  Dialog NG is KDE's open/save file dialog (from KIO) with the ideas of
  Dolphin NG: quick filters by kind of file, a cleaner sidebar, sort and view

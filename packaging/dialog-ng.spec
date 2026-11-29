@@ -65,6 +65,7 @@ BuildRequires:  switcheroo-control
 BuildRequires:  zlib-devel
 # built for this KIO: with a newer one the session keeps the stock dialog until this package is rebuilt
 Requires:       kf6-kio-file-widgets%{?_isa} >= %{kio}
+Recommends:     ng-recent
 
 %description
 Dialog NG is KDE's file dialog (the one KDE applications open to pick or save
