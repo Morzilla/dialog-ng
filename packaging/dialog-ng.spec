@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-%global commit      67ee2df3ca619cf160dda2c8d03ee97dd02cff11
+%global commit      533b93aefcd3035d07ead37d2cd47aae114f2c6c
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
-%global snapdate    202611301159
+%global snapdate    202611301343
 # built from the KIO release each Fedora ships: the patched library must match the installed one
 %if 0%{?fedora} >= 45
 %global kio         6.32.0
@@ -115,6 +115,9 @@ EOT
 %config(noreplace) %{_sysconfdir}/xdg/plasma-workspace/env/dialog-ng.sh
 
 %changelog
+* Mon Nov 30 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 6.32.0^202611301343git533b93a-1
+- Recent Files also in the dialogs that allow only local files (desktop portal)
+
 * Mon Nov 30 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 6.32.0^202611301159git67ee2df-1
 - Recent Files as cards by day, with operations that open in place; what happened and by whom in the strip
 - A click names the file, a double click chooses it; only what the application's filter lets through is shown
