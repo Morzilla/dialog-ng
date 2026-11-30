@@ -30,6 +30,7 @@ The code is not in this repository as files: it is a patch on KIO. The parts it 
 | `kfileplacesview.cpp`             | the places in the sidebar                                           |
 | `kdirsortfilterproxymodel.cpp`    | sorting by date created, pinned items first                         |
 | `kurlnavigatorbuttonbase.cpp`     | the breadcrumb buttons                                              |
+| `ngrecentcards.cpp/_p.h` (new)    | the list of what happened lately as cards (Dolphin NG's view)       |
 
 ## Working on it
 
@@ -52,6 +53,9 @@ file without pointing at it (for screenshots).
 - **Strings the user sees** in NG code: `ngLabel(domain, context, "English", "Italiano")`, which takes KDE's own
   translation when the words exist in a KDE catalogue.
 - **Colours come from the palette**; a nearly colourless accent stays neutral (see `NgLook`).
+- **The recent list is Dolphin NG's.** `ngrecentcards.cpp` is `src/views/ngrecentview.cpp` of Dolphin NG, copied
+  and adapted (no Dolphin helpers, a click names a file and a double click chooses it, the dialog's filter in place
+  of the kinds). When that view changes there, carry the change over here rather than letting the two drift.
 - **Same look as Dolphin NG.** When Dolphin NG's rows or sidebar change, the dialog follows: what is selected or on
   wears the accent with white or black text by its lightness, and the sidebar's selection and section titles should
   be pills painted by the dialog, not the style's own rectangle (Dolphin NG does so, to match with stock Breeze too).

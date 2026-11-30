@@ -1,7 +1,15 @@
 diff -ruN a/src/filewidgets/CMakeLists.txt b/src/filewidgets/CMakeLists.txt
---- a/src/filewidgets/CMakeLists.txt	2026-11-29 21:56:24.044635658 +0100
-+++ b/src/filewidgets/CMakeLists.txt	2026-11-29 21:56:28.735054236 +0100
-@@ -117,6 +117,7 @@
+--- a/src/filewidgets/CMakeLists.txt	2026-11-30 11:59:18.211690679 +0100
++++ b/src/filewidgets/CMakeLists.txt	2026-11-30 11:59:18.254819145 +0100
+@@ -19,6 +19,7 @@
+ 
+   kdiroperator.cpp
+   kdiroperatordetailview.cpp
++  ngrecentcards.cpp
+   kdiroperatoriconview.cpp
+   kdirsortfilterproxymodel.cpp #used in combination with kdirmodel.cpp
+   kencodingfiledialog.cpp
+@@ -117,6 +118,7 @@
      KF6::ConfigGui
      KF6::BookmarksWidgets
      KF6::ColorScheme
@@ -10,8 +18,8 @@ diff -ruN a/src/filewidgets/CMakeLists.txt b/src/filewidgets/CMakeLists.txt
  
  ecm_generate_headers(KIOFileWidgets_HEADERS
 diff -ruN a/src/filewidgets/kdiroperator.cpp b/src/filewidgets/kdiroperator.cpp
---- a/src/filewidgets/kdiroperator.cpp	2026-11-29 21:56:24.044783593 +0100
-+++ b/src/filewidgets/kdiroperator.cpp	2026-11-29 21:56:28.735225497 +0100
+--- a/src/filewidgets/kdiroperator.cpp	2026-11-30 11:59:18.211900596 +0100
++++ b/src/filewidgets/kdiroperator.cpp	2026-11-30 11:59:18.255317143 +0100
 @@ -874,6 +874,11 @@
          return;
      }
@@ -60,8 +68,8 @@ diff -ruN a/src/filewidgets/kdiroperator.cpp b/src/filewidgets/kdiroperator.cpp
      d->m_previewGenerator->setPreviewShown(previewShown);
      action(KDirOperator::ShowPreview)->setChecked(previewShown);
 diff -ruN a/src/filewidgets/kdiroperatordetailview.cpp b/src/filewidgets/kdiroperatordetailview.cpp
---- a/src/filewidgets/kdiroperatordetailview.cpp	2026-11-29 21:56:24.044838328 +0100
-+++ b/src/filewidgets/kdiroperatordetailview.cpp	2026-11-29 21:56:28.735392158 +0100
+--- a/src/filewidgets/kdiroperatordetailview.cpp	2026-11-30 11:59:18.211989540 +0100
++++ b/src/filewidgets/kdiroperatordetailview.cpp	2026-11-30 11:59:18.255573437 +0100
 @@ -6,6 +6,27 @@
  
  #include "kdiroperatordetailview_p.h"
@@ -1228,8 +1236,8 @@ diff -ruN a/src/filewidgets/kdiroperatordetailview.cpp b/src/filewidgets/kdirope
 +
  #include "moc_kdiroperatordetailview_p.cpp"
 diff -ruN a/src/filewidgets/kdiroperatordetailview_p.h b/src/filewidgets/kdiroperatordetailview_p.h
---- a/src/filewidgets/kdiroperatordetailview_p.h	2026-11-29 21:56:24.044849274 +0100
-+++ b/src/filewidgets/kdiroperatordetailview_p.h	2026-11-29 21:56:28.735787022 +0100
+--- a/src/filewidgets/kdiroperatordetailview_p.h	2026-11-30 11:59:18.212006629 +0100
++++ b/src/filewidgets/kdiroperatordetailview_p.h	2026-11-30 11:59:18.256201753 +0100
 @@ -8,10 +8,86 @@
  #define KDIROPERATORDETAILVIEW_P_H
  
@@ -1364,8 +1372,8 @@ diff -ruN a/src/filewidgets/kdiroperatordetailview_p.h b/src/filewidgets/kdirope
  
  #endif
 diff -ruN a/src/filewidgets/kdirsortfilterproxymodel.cpp b/src/filewidgets/kdirsortfilterproxymodel.cpp
---- a/src/filewidgets/kdirsortfilterproxymodel.cpp	2026-11-29 21:56:24.044881041 +0100
-+++ b/src/filewidgets/kdirsortfilterproxymodel.cpp	2026-11-29 21:56:49.265396710 +0100
+--- a/src/filewidgets/kdirsortfilterproxymodel.cpp	2026-11-30 11:59:18.212076335 +0100
++++ b/src/filewidgets/kdirsortfilterproxymodel.cpp	2026-11-30 11:59:18.281601108 +0100
 @@ -19,6 +19,37 @@
  #include <kfileitem.h>
  
@@ -1448,8 +1456,8 @@ diff -ruN a/src/filewidgets/kdirsortfilterproxymodel.cpp b/src/filewidgets/kdirs
          QDateTime rightModifiedTime = rightFileItem.time(KFileItem::ModificationTime).toLocalTime();
  
 diff -ruN a/src/filewidgets/kfileplacesview.cpp b/src/filewidgets/kfileplacesview.cpp
---- a/src/filewidgets/kfileplacesview.cpp	2026-11-29 21:56:24.045187612 +0100
-+++ b/src/filewidgets/kfileplacesview.cpp	2026-11-29 21:56:28.736033153 +0100
+--- a/src/filewidgets/kfileplacesview.cpp	2026-11-30 11:59:18.212780917 +0100
++++ b/src/filewidgets/kfileplacesview.cpp	2026-11-30 11:59:18.256569016 +0100
 @@ -16,6 +16,7 @@
  #include <QActionGroup>
  #include <QApplication>
@@ -1631,8 +1639,8 @@ diff -ruN a/src/filewidgets/kfileplacesview.cpp b/src/filewidgets/kfileplacesvie
          } else {
              q->setRowHidden(i, false);
 diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
---- a/src/filewidgets/kfilewidget.cpp	2026-11-29 21:56:24.045287856 +0100
-+++ b/src/filewidgets/kfilewidget.cpp	2026-11-29 21:56:49.266164107 +0100
+--- a/src/filewidgets/kfilewidget.cpp	2026-11-30 11:59:18.212917969 +0100
++++ b/src/filewidgets/kfilewidget.cpp	2026-11-30 11:59:18.282796063 +0100
 @@ -48,6 +48,7 @@
  #include <KLocalizedString>
  #include <KMessageBox>
@@ -1667,11 +1675,12 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
  
  #include <algorithm>
  #include <array>
-@@ -80,6 +93,435 @@
+@@ -80,6 +93,440 @@
  Q_DECLARE_LOGGING_CATEGORY(KIO_KFILEWIDGETS_FW)
  Q_LOGGING_CATEGORY(KIO_KFILEWIDGETS_FW, "kf.kio.kfilewidgets.kfilewidget", QtInfoMsg)
  
 +#include "kdiroperatordetailview_p.h" // kio-ng: NgLook (Aurora)
++#include "ngrecentcards_p.h" // kio-ng: the list of what happened lately, as cards
 +
 +// kio-ng: the pieces of Dialog NG's sidebar ------------------------------------------------------------------------
 +namespace
@@ -1919,6 +1928,9 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
 +        } else {
 +            x -= 4;
 +        }
++        if (m_count < 0) {
++            return;
++        }
 +        const QFont small = smallFont();
 +        const QFontMetrics sm(small);
 +        const QRectF pill(x, (height() - sm.height() - 2) / 2.0, pillWidth(), sm.height() + 2);
@@ -1943,7 +1955,8 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
 +    }
 +    int pillWidth() const
 +    {
-+        return QFontMetrics(smallFont()).horizontalAdvance(QString::number(m_count)) + 12;
++        // (a chip made with a count below zero is a word alone: no number, no pill)
++        return m_count < 0 ? -5 : QFontMetrics(smallFont()).horizontalAdvance(QString::number(m_count)) + 12;
 +    }
 +    bool named() const
 +    {
@@ -2103,7 +2116,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
  class KFileWidgetPrivate
  {
  public:
-@@ -222,6 +664,40 @@
+@@ -222,6 +669,46 @@
      QWidget *m_opsWidget = nullptr;
      QVBoxLayout *m_opsWidgetLayout = nullptr;
  
@@ -2140,11 +2153,17 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
 +    QString m_ngView; // kio-ng: rows | compact | details | icons (dialog-ngrc, shared by every application)
 +    QList<QToolButton *> m_ngFilterButtons;
 +    int m_ngFilter = 0;
++    // the list of what happened lately (ngrecent:/): its own view in place of the files' one, and what it shows
++    NgRecentCards *m_ngRecent = nullptr;
++    QWidget *m_ngRecentWords = nullptr;
++    int m_ngRecentEvents = 0; // a sum of 1 new, 2 modified, 4 only opened; 0: what was made or changed
++    int m_ngRecentWho = 1; // 1 by the user, 2 by things that work on their own, 3 both
++    void ngSyncRecent();
 +
      QLabel *m_filterLabel = nullptr;
      KUrlNavigator *m_urlNavigator = nullptr;
      KMessageWidget *m_messageWidget = nullptr;
-@@ -356,6 +832,18 @@
+@@ -356,6 +843,18 @@
      : QWidget(parent)
      , d(new KFileWidgetPrivate(this))
  {
@@ -2163,7 +2182,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
      QUrl startDir(_startDir);
      // qDebug() << "startDir" << startDir;
      QString filename;
-@@ -998,7 +1486,16 @@
+@@ -998,7 +1497,16 @@
  
      // Allow single folder selection, so user can click "Open" to open it
      if (list.length() == 1 && list.first().isDir()) {
@@ -2181,7 +2200,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
          return;
      }
      // Remove any selected folders from the locations
-@@ -1090,10 +1587,8 @@
+@@ -1090,10 +1598,8 @@
      const auto navWidget = new QWidget(m_opsWidget);
      const auto navLayout = new QHBoxLayout(navWidget);
      navLayout->addWidget(m_urlNavigator);
@@ -2194,7 +2213,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
  
      m_messageWidget = new KMessageWidget(q);
      m_messageWidget->setMessageType(KMessageWidget::Error);
-@@ -1149,9 +1644,11 @@
+@@ -1149,10 +1655,37 @@
      initToolbar();
  
      m_opsWidgetLayout->addWidget(m_toolbar);
@@ -2205,9 +2224,35 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
 +    m_ngFilterBar = ngBar(m_opsWidget); // kio-ng: sort, view, filters, groups
 +    m_opsWidgetLayout->addWidget(m_ngFilterBar);
      m_opsWidgetLayout->addWidget(m_ops);
++    // kio-ng: the list of what happened lately has a view of its own, in the place of the files' one while it is on
++    // show. A click names the file as a click on a row does, a double click chooses it, a folder is gone to
++    m_ngRecent = new NgRecentCards(m_opsWidget);
++    m_ngRecent->hide();
++    m_opsWidgetLayout->addWidget(m_ngRecent, 1);
++    QObject::connect(m_ngRecent, &NgRecentCards::highlighted, q, [this](const QUrl &url) {
++        if (m_locationEdit->hasFocus() && !m_locationEdit->currentText().isEmpty()) {
++            return; // don't disturb
++        }
++        m_url = url;
++        setLocationText(QList<QUrl>{url}); // (written whole: the file is not in the folder on show)
++        Q_EMIT q->fileHighlighted(url);
++        m_locationEdit->lineEdit()->setModified(false);
++    });
++    QObject::connect(m_ngRecent, &NgRecentCards::chosen, q, [this](const QUrl &url) {
++        setLocationText(QList<QUrl>{url});
++        if (m_operationMode == KFileWidget::Saving) {
++            m_locationEdit->setFocus(); // (to name the new file after this one, or beside it)
++        } else {
++            q->slotOk();
++        }
++    });
++    QObject::connect(m_ngRecent, &NgRecentCards::folderRequested, q, [this](const QUrl &url) {
++        enterUrl(url);
++    });
      m_opsWidgetLayout->addWidget(bottomSparator);
  }
-@@ -1280,32 +1777,72 @@
+ 
+@@ -1280,32 +1813,72 @@
      });
      m_bookmarkButton->setMenu(m_bookmarkHandler->menu());
  
@@ -2300,7 +2345,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
  
      m_toolbar->setToolButtonStyle(Qt::ToolButtonIconOnly);
      m_toolbar->setMovable(false);
-@@ -1487,11 +2024,58 @@
+@@ -1487,11 +2060,58 @@
      m_placesDock->setTitleBarWidget(new KDEPrivate::KFileWidgetDockTitleBar(m_placesDock));
  
      m_placesView = new KFilePlacesView(m_placesDock);
@@ -2359,7 +2404,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
          enterUrl(url);
      });
  
-@@ -1506,11 +2090,12 @@
+@@ -1506,11 +2126,12 @@
      // TODO: KDE5 ### REMOVE THIS when KDirOperator's initial URL (in the c'tor) is gone.
      m_placesView->setUrl(m_url);
  
@@ -2374,7 +2419,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
  
      // Needed for when the dialog is shown with the places panel initially hidden
      setPlacesViewSplitterSizes();
-@@ -1617,6 +2202,667 @@
+@@ -1617,6 +2238,756 @@
      updateTabOrder();
  }
  
@@ -2463,6 +2508,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
 +        slotFileFilterChanged(); // back to what the dialog's own filter says
 +        ngUpdateBar();
 +        ngFillChips();
++        ngSyncRecent();
 +        return;
 +    }
 +    // only this kind, and no folders: the lister keeps folders for a name filter, but not for a type
@@ -2482,6 +2528,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
 +    m_ops->updateDir();
 +    ngUpdateBar();
 +    ngFillChips();
++    ngSyncRecent();
 +}
 +
 +// kio-ng: the bar of Dialog NG -------------------------------------------------------------------------------------
@@ -2532,6 +2579,13 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
 +    for (QToolButton *b : {m_ngSortButton, m_ngViewButton, m_ngFiltersButton, m_ngGroupsButton}) {
 +        layout->removeWidget(b);
 +    }
++    // (the words of the list of what happened lately, shown only over it: see ngFillChips)
++    m_ngRecentWords = new QWidget(strip);
++    auto *wordsLayout = new QHBoxLayout(m_ngRecentWords);
++    wordsLayout->setContentsMargins(0, 0, 0, 0);
++    wordsLayout->setSpacing(2);
++    m_ngRecentWords->hide();
++    layout->addWidget(m_ngRecentWords);
 +    m_ngChips = new QWidget(strip);
 +    auto *chipLayout = new QHBoxLayout(m_ngChips);
 +    chipLayout->setContentsMargins(0, 0, 0, 0);
@@ -2753,12 +2807,91 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
 +    m_ngGroupsButton->setToolTip(m_ngGroupsButton->text());
 +}
 +
++void KFileWidgetPrivate::ngSyncRecent()
++{
++    if (!m_ngRecent) {
++        return;
++    }
++    // (a dialog that asks for a folder keeps the files' view: there is no file to choose here)
++    const bool recent = m_ops->url().scheme() == QLatin1String("ngrecent") && !(m_ops->mode() & KFile::Directory);
++    if (recent) {
++        // what the dialog lets through: the kind chosen in the strip, else the application's own filter
++        QStringList patterns, types;
++        if (m_ngFilter != 0) {
++            patterns = QString::fromLatin1(ngFilterKinds[m_ngFilter].patterns).split(QLatin1Char(' '), Qt::SkipEmptyParts);
++        } else {
++            patterns = m_ops->nameFilter().split(QLatin1Char(' '), Qt::SkipEmptyParts);
++            types = m_ops->mimeFilter();
++            types.removeAll(QStringLiteral("inode/directory"));
++            if (types.contains(QLatin1String("application/octet-stream")) || types.contains(QLatin1String("all/allfiles"))) {
++                types.clear(); // ("every file")
++            }
++        }
++        m_ngRecent->setAccept(patterns, types);
++        m_ngRecent->setFilters(m_ngRecentEvents, 0, m_ngRecentWho);
++        m_ngRecent->setUrl(m_ops->url());
++    }
++    if (m_ngRecent->isVisible() != recent) {
++        m_ngRecent->setVisible(recent);
++        m_ops->setVisible(!recent);
++        ngFillChips();
++    }
++}
++
 +void KFileWidgetPrivate::ngFillChips()
 +{
 +    if (!m_ngChips) {
 +        return;
 +    }
 +    ngCountKinds();
++    // the list of what happened lately: before the kinds, what to see of it. What happened (each on or off, they add
++    // up), and by whom: the user, or things that work on their own (one of the two is always on)
++    if (m_ngRecentWords) {
++        QLayout *words = m_ngRecentWords->layout();
++        while (QLayoutItem *item = words->takeAt(0)) {
++            delete item->widget();
++            delete item;
++        }
++        const bool recent = m_ngRecent && m_ngRecent->isVisible();
++        m_ngRecentWords->setVisible(recent);
++        if (recent) {
++            const auto word = [this, words](const QString &label, bool on, std::function<void()> clicked) {
++                auto *chip = new NgChip(QIcon(), label, -1, m_ngRecentWords);
++                chip->setChecked(on);
++                QObject::connect(chip, &QAbstractButton::clicked, q, [this, clicked] {
++                    clicked();
++                    // (not from inside the click: the chips are made anew)
++                    QTimer::singleShot(0, q, [this] {
++                        ngSyncRecent();
++                        ngFillChips();
++                    });
++                });
++                words->addWidget(chip);
++            };
++            const struct {
++                int bit;
++                QString label;
++            } happened[] = {{1, ngLabel(nullptr, nullptr, "Created", "Creati")}, {2, ngLabel(nullptr, nullptr, "Modified", "Modificati")}, {4, ngLabel(nullptr, nullptr, "Opened", "Aperti")}};
++            for (const auto &one : happened) {
++                const int bit = one.bit;
++                word(one.label, m_ngRecentEvents & bit, [this, bit] {
++                    m_ngRecentEvents ^= bit;
++                });
++            }
++            auto *gap = new QWidget(m_ngRecentWords);
++            gap->setFixedWidth(8);
++            words->addWidget(gap);
++            word(ngLabel(nullptr, nullptr, "By me", "Da me"), m_ngRecentWho & 1, [this] {
++                m_ngRecentWho = (m_ngRecentWho ^ 1) == 0 ? 2 : (m_ngRecentWho ^ 1);
++            });
++            word(ngLabel(nullptr, nullptr, "By others", "Da altri"), m_ngRecentWho & 2, [this] {
++                m_ngRecentWho = (m_ngRecentWho ^ 2) == 0 ? 1 : (m_ngRecentWho ^ 2);
++            });
++            auto *gapAfter = new QWidget(m_ngRecentWords);
++            gapAfter->setFixedWidth(8);
++            words->addWidget(gapAfter);
++        }
++    }
 +    QLayout *layout = m_ngChips->layout();
 +    while (QLayoutItem *item = layout->takeAt(0)) {
 +        delete item->widget();
@@ -2791,7 +2924,8 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
 +        return;
 +    }
 +    QWidget *strip = m_ngChips->parentWidget();
-+    const int fixed = m_ngSortButton->sizeHint().width() + m_ngViewButton->sizeHint().width() + m_ngGroupsButton->sizeHint().width() + 8 + 9 + 12 + 24;
++    const int fixed = m_ngSortButton->sizeHint().width() + m_ngViewButton->sizeHint().width() + m_ngGroupsButton->sizeHint().width() + 8 + 9 + 12 + 24
++        + (m_ngRecentWords && m_ngRecentWords->isVisibleTo(strip) ? m_ngRecentWords->sizeHint().width() + 6 : 0);
 +    // first with their names, then with only their icons, then the button
 +    const auto chips = m_ngChips->findChildren<QAbstractButton *>(Qt::FindDirectChildrenOnly); // (all of them NgChips)
 +    bool fits = false;
@@ -3042,7 +3176,16 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
  void KFileWidgetPrivate::slotFileFilterChanged()
  {
      m_filterDelayTimer.stop();
-@@ -1709,8 +2955,10 @@
+@@ -1637,6 +3008,8 @@
+ 
+     m_ops->updateDir();
+ 
++    ngSyncRecent(); // (kio-ng: the list of what happened lately shows what this filter lets through)
++
+     Q_EMIT q->filterChanged(filter);
+ }
+ 
+@@ -1709,8 +3082,11 @@
      }
  
      if (m_placesView) {
@@ -3051,10 +3194,11 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
 +        m_placesView->setUrl(url.scheme() == QLatin1String("ngrecent") ? QUrl(QStringLiteral("recentlyused:/files")) : url);
      }
 +    ngUpdateBar(); // (kio-ng: the sort button follows the place, see there)
++    ngSyncRecent();
  
      m_messageWidget->hide();
  }
-@@ -2015,7 +3263,8 @@
+@@ -2015,7 +3391,8 @@
      if (!d->m_hasView) { // delayed view-creation
          Q_ASSERT(d);
          Q_ASSERT(d->m_ops);
@@ -3064,7 +3208,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
          d->m_hasView = true;
  
          connect(d->m_ops->view(), &QAbstractItemView::doubleClicked, this, [this](const QModelIndex &index) {
-@@ -2025,6 +3274,9 @@
+@@ -2025,6 +3402,9 @@
      d->m_ops->clearHistory();
  
      QWidget::showEvent(event);
@@ -3074,7 +3218,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
  }
  
  bool KFileWidget::eventFilter(QObject *watched, QEvent *event)
-@@ -2061,6 +3313,7 @@
+@@ -2061,6 +3441,7 @@
      }
  
      d->updateAutoSelectExtension();
@@ -3082,7 +3226,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
  
      // Need to make sure we enable the okButton when expected to do so,
      // since it's possible we call setMode and setOperationMode in different order.
-@@ -2077,6 +3330,24 @@
+@@ -2077,6 +3458,24 @@
      m_ops->setViewConfig(m_configGroup);
      m_ops->readConfig(m_configGroup);
  
@@ -3107,7 +3251,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
      // Show or don't show the places panel
      togglePlacesPanel(m_configGroup.readEntry(ShowSpeedbar, true));
  
-@@ -2085,7 +3356,7 @@
+@@ -2085,7 +3484,7 @@
      updateAutoSelectExtension();
  
      // should the URL navigator use the breadcrumb navigation?
@@ -3116,7 +3260,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
  
      // should the URL navigator show the full path?
      m_urlNavigator->setShowFullPath(m_configGroup.readEntry(ShowFullPath, false));
-@@ -2197,9 +3468,6 @@
+@@ -2197,9 +3596,6 @@
          // don't use KStandardGuiItem::open() here which has trailing ellipsis!
          d->m_okButton->setText(i18n("&Open"));
          d->m_okButton->setIcon(QIcon::fromTheme(QStringLiteral("document-open")));
@@ -3126,7 +3270,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
      } else if (mode == Saving) {
          KGuiItem::assign(d->m_okButton, KStandardGuiItem::save());
          d->m_okButton->setEnabled(d->currentDirSelectable() || !d->m_locationEdit->lineEdit()->text().isEmpty());
-@@ -2207,6 +3475,7 @@
+@@ -2207,6 +3603,7 @@
      } else {
          KGuiItem::assign(d->m_okButton, KStandardGuiItem::ok());
      }
@@ -3134,7 +3278,7 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
      d->updateLocationWhatsThis();
      d->updateAutoSelectExtension();
  
-@@ -2216,6 +3485,17 @@
+@@ -2216,6 +3613,17 @@
      d->updateFilterText();
  }
  
@@ -3153,8 +3297,8 @@ diff -ruN a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
  {
      return d->m_operationMode;
 diff -ruN a/src/filewidgets/kurlnavigatorbuttonbase.cpp b/src/filewidgets/kurlnavigatorbuttonbase.cpp
---- a/src/filewidgets/kurlnavigatorbuttonbase.cpp	2026-11-29 21:56:24.045586536 +0100
-+++ b/src/filewidgets/kurlnavigatorbuttonbase.cpp	2026-11-29 21:56:28.736925429 +0100
+--- a/src/filewidgets/kurlnavigatorbuttonbase.cpp	2026-11-30 11:59:18.213656956 +0100
++++ b/src/filewidgets/kurlnavigatorbuttonbase.cpp	2026-11-30 11:59:18.258016521 +0100
 @@ -10,6 +10,7 @@
  #include <KLocalizedString>
  #include <KUrlNavigator>
@@ -3190,9 +3334,1333 @@ diff -ruN a/src/filewidgets/kurlnavigatorbuttonbase.cpp b/src/filewidgets/kurlna
  
      QColor foregroundColor = palette().color(QPalette::ColorGroup::Normal, QPalette::Text);
  
+diff -ruN a/src/filewidgets/ngrecentcards.cpp b/src/filewidgets/ngrecentcards.cpp
+--- a/src/filewidgets/ngrecentcards.cpp	1970-01-01 01:00:00.000000000 +0100
++++ b/src/filewidgets/ngrecentcards.cpp	2026-11-30 11:59:18.258458793 +0100
+@@ -0,0 +1,1151 @@
++/*
++    This file is part of the KDE libraries (kio-ng)
++    SPDX-FileCopyrightText: 2026 Morzilla
++
++    SPDX-License-Identifier: LGPL-2.0-or-later
++*/
++#include "ngrecentcards_p.h"
++
++
++#include <KLocalizedString>
++#include <kfileitem.h>
++#include <kio/listjob.h>
++#include <kio/previewjob.h>
++#include <kio/statjob.h>
++
++#include <QApplication>
++#include <QClipboard>
++#include <QContextMenuEvent>
++#include <QDateTime>
++#include <QDir>
++#include <QFile>
++#include <QFileInfo>
++#include <QLocale>
++#include <QMenu>
++#include <QMimeDatabase>
++#include <QMouseEvent>
++#include <QPainter>
++#include <QPainterPath>
++#include <QPropertyAnimation>
++#include <QRegularExpression>
++#include <QScrollBar>
++#include <QSettings>
++#include <QStandardPaths>
++#include <QStyle>
++#include <QTimer>
++#include <QUrlQuery>
++#include <QWheelEvent>
++
++namespace
++{
++// (what Dolphin NG's own helpers give this code there)
++QString ngTr(const char *english, const char *italian)
++{
++    static const bool it = KLocalizedString::languages().value(0).startsWith(QLatin1String("it"));
++    return QString::fromUtf8(it ? italian : english);
++}
++
++bool ngIsDark(const QPalette &palette)
++{
++    return palette.color(QPalette::Window).lightness() < 128;
++}
++
++QString ngSetting(const char *)
++{
++    return QString(); // (the dialog has no settings of its own for this list: operations start open)
++}
++
++int ngSettingsGeneration()
++{
++    return 0;
++}
++}
++
++namespace
++{
++const int s_gap = 6;
++const int s_shownChildren = 4; // the files of an operation in sight before "Show all"
++
++QColor hueColor(int hue, bool dark)
++{
++    switch (hue) {
++    case 0:
++        return dark ? QColor(0xE6, 0xB2, 0x5C) : QColor(0xA8, 0x6A, 0x12); // new: amber
++    case 1:
++        return dark ? QColor(0xB9, 0x9C, 0xF0) : QColor(0x7A, 0x4F, 0xC0); // added: violet
++    case 2:
++        return dark ? QColor(0x86, 0xB6, 0xF2) : QColor(0x2C, 0x6F, 0xC7); // modified: blue
++    case 3:
++        return dark ? QColor(0x6F, 0xD0, 0x8F) : QColor(0x2A, 0x8A, 0x4A); // downloaded: green
++    case 4:
++        return dark ? QColor(0xF0, 0x8A, 0x7C) : QColor(0xC0, 0x39, 0x2B); // made by an action: red
++    case 7:
++        return dark ? QColor(0x6F, 0xD0, 0xD0) : QColor(0x1A, 0x8A, 0x8A); // on its own: teal
++    default:
++        return dark ? QColor(0xA4, 0xA8, 0xB8) : QColor(0x66, 0x6B, 0x7C);
++    }
++}
++
++QString homed(QString path)
++{
++    const QString home = QDir::homePath();
++    if (path == home || path.startsWith(home + QLatin1Char('/'))) {
++        path.replace(0, home.size(), QLatin1Char('~'));
++    }
++    return path;
++}
++
++QColor faded(QColor colour, qreal alpha)
++{
++    colour.setAlphaF(alpha);
++    return colour;
++}
++
++// the sign of an operation: + new files, an arrow files added, a pencil files modified, a turning arrow on its own
++void paintSign(QPainter &painter, const QRectF &box, int hue, const QColor &ink)
++{
++    painter.save();
++    painter.setRenderHint(QPainter::Antialiasing);
++    const qreal radius = box.width() * 0.26;
++    painter.setPen(QPen(faded(ink, 0.30), 1));
++    painter.setBrush(faded(ink, 0.08));
++    painter.drawRoundedRect(box.adjusted(3.5, 0.5, -0.5, -3.5), radius, radius);
++    const QRectF front = box.adjusted(0.5, 3.5, -3.5, -0.5);
++    painter.setPen(QPen(faded(ink, 0.55), 1));
++    painter.setBrush(faded(ink, 0.18));
++    painter.drawRoundedRect(front, radius, radius);
++    painter.setBrush(Qt::NoBrush);
++    painter.setPen(QPen(ink, qMax(1.6, box.width() / 18.0), Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
++    const QPointF c = front.center();
++    const qreal r = front.width() * 0.22;
++    if (hue == 0) {
++        painter.drawLine(QPointF(c.x() - r, c.y()), QPointF(c.x() + r, c.y()));
++        painter.drawLine(QPointF(c.x(), c.y() - r), QPointF(c.x(), c.y() + r));
++    } else if (hue == 1) {
++        painter.drawLine(QPointF(c.x() - r, c.y()), QPointF(c.x() + r, c.y()));
++        painter.drawPolyline(QPolygonF{QPointF(c.x() + r * 0.3, c.y() - r * 0.7), QPointF(c.x() + r, c.y()), QPointF(c.x() + r * 0.3, c.y() + r * 0.7)});
++    } else if (hue == 7) {
++        painter.drawArc(QRectF(c.x() - r, c.y() - r, 2 * r, 2 * r), 60 * 16, 270 * 16);
++        painter.drawPolyline(QPolygonF{QPointF(c.x() + r * 0.15, c.y() - r * 1.5), QPointF(c.x() + r * 0.62, c.y() - r * 0.86), QPointF(c.x() - r * 0.15, c.y() - r * 0.5)});
++    } else {
++        painter.drawLine(QPointF(c.x() - r * 0.75, c.y() + r * 0.75), QPointF(c.x() + r * 0.75, c.y() - r * 0.75));
++        painter.drawLine(QPointF(c.x() - r, c.y() + r * 1.15), QPointF(c.x() + r, c.y() + r * 1.15));
++    }
++    painter.restore();
++}
++}
++
++NgRecentCards::NgRecentCards(QWidget *parent)
++    : QAbstractScrollArea(parent)
++    , m_refresh(new QTimer(this))
++{
++    setFrameShape(QFrame::NoFrame);
++    viewport()->setAutoFillBackground(false);
++    viewport()->setMouseTracking(true);
++    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
++    // asked every few seconds what the list holds (a few figures), and listed again only when that changed
++    m_refresh->setInterval(10000);
++    connect(m_refresh, &QTimer::timeout, this, [this] {
++        if (!isVisible() || !window()->isActiveWindow() || m_loading || !m_url.isValid()) {
++            return;
++        }
++        const QUrl url = listUrl();
++        KIO::StatJob *job = KIO::stat(url, KIO::HideProgressInfo);
++        connect(job, &KJob::result, this, [this, job, url] {
++            if (job->error() || url != listUrl()) {
++                return;
++            }
++            const QString stamp = job->statResult().stringValue(KIO::UDSEntry::UDS_EXTRA + 15);
++            if (!m_stamp.isEmpty() && stamp != m_stamp) {
++                reload();
++            }
++            m_stamp = stamp;
++        });
++    });
++    m_refresh->start();
++}
++
++QUrl NgRecentCards::url() const
++{
++    return m_url;
++}
++
++void NgRecentCards::setUrl(const QUrl &url)
++{
++    if (url == m_url && !m_entries.isEmpty()) {
++        return;
++    }
++    m_url = url;
++    if (!m_whoChosen) {
++        m_who = whoOf(url); // (nobody chose whose changes to show: the address asked for says it)
++    }
++    m_stamp.clear();
++    m_selected.clear();
++    verticalScrollBar()->setValue(0);
++    reload();
++}
++
++void NgRecentCards::refresh()
++{
++    m_stamp.clear();
++    reload();
++}
++
++bool NgRecentCards::isOpen(const QString &id) const
++{
++    // Operations show their first files from the start: what was changed is in sight at a glance, at the price of
++    // some room (RECENT_GROUPS=closed: one line each until it is clicked). A click turns either way round
++    static const bool openAtFirst = ngSetting("RECENT_GROUPS").toLower() != QLatin1String("closed");
++    const int generation = ngSettingsGeneration();
++    static int seen = generation;
++    static bool current = openAtFirst;
++    if (generation != seen) {
++        seen = generation;
++        current = ngSetting("RECENT_GROUPS").toLower() != QLatin1String("closed");
++    }
++    // (a list narrowed to one folder is there to be read whole: its operations are open, a click closes one)
++    return (current || !m_folder.isEmpty()) != m_toggled.contains(id);
++}
++
++QUrl NgRecentCards::listUrl() const
++{
++    // ng-recent keeps what was done on its own in a list apart, and has one with both
++    QUrl url = m_url;
++    url.setPath(m_who == 2 ? QStringLiteral("/automatic") : m_who == 3 ? QStringLiteral("/all") : QStringLiteral("/"));
++    return url;
++}
++
++int NgRecentCards::whoOf(const QUrl &url)
++{
++    return url.path() == QLatin1String("/automatic") ? 2 : url.path() == QLatin1String("/all") ? 3 : 1;
++}
++
++void NgRecentCards::setFilters(int events, int kinds, int who)
++{
++    // (0: no choice was made in this view. Then the list is the one its address names, "ngrecent:/automatic" too)
++    m_whoChosen = who >= 1 && who <= 3;
++    who = m_whoChosen ? who : whoOf(m_url);
++    Q_UNUSED(kinds) // (which files show is the dialog's filter here: see setAccept)
++    if (events == m_events && who == m_who) {
++        return;
++    }
++    const bool again = events != m_events || who != m_who; // (another list, or the same one with other lines: asked again)
++    m_events = events;
++    m_who = who;
++    verticalScrollBar()->setValue(0);
++    if (again) {
++        m_stamp.clear();
++        if (m_url.isValid()) {
++            reload();
++        }
++    } else {
++        applyKinds();
++    }
++}
++
++int NgRecentCards::eventFilter() const
++{
++    return m_events;
++}
++
++int NgRecentCards::kindFilter() const
++{
++    return m_kinds;
++}
++
++// whether a line is let through: a file by its name or its type; a folder only while every file is
++int NgRecentCards::acceptBit(const QString &name, const QString &mime, bool folder) const
++{
++    if (m_patterns.isEmpty() && m_types.isEmpty()) {
++        return 1;
++    }
++    if (folder) {
++        return 0;
++    }
++    if (!m_patterns.isEmpty() && QDir::match(m_patterns, name)) {
++        return 1;
++    }
++    if (!m_types.isEmpty()) {
++        QMimeDatabase db;
++        const QMimeType type = mime.isEmpty() ? db.mimeTypeForFile(name, QMimeDatabase::MatchExtension) : db.mimeTypeForName(mime);
++        for (const QString &wanted : m_types) {
++            if (type.isValid() && type.inherits(wanted)) {
++                return 1;
++            }
++        }
++    }
++    return 0;
++}
++
++void NgRecentCards::setAccept(const QStringList &patterns, const QStringList &types)
++{
++    QStringList names = patterns;
++    names.removeAll(QStringLiteral("*")); // ("every file" is no filter)
++    if (names == m_patterns && types == m_types) {
++        return;
++    }
++    m_patterns = names;
++    m_types = types;
++    m_kinds = (m_patterns.isEmpty() && m_types.isEmpty()) ? 0 : 1;
++    verticalScrollBar()->setValue(0);
++    applyKinds();
++}
++
++void NgRecentCards::applyKinds()
++{
++    // A file or a folder is kept by its own kind. Things done in one go are not a kind of file: one is kept when
++    // files of the kinds asked for are among the ones it holds, and shows only those (known once its files are
++    // read: until then it is there, and goes if it has none)
++    m_entries.clear();
++    for (const Entry &entry : std::as_const(m_listed)) {
++        if (m_kinds == 0 || entry.group || (m_kinds & acceptBit(entry.name, entry.mime, entry.folder))) {
++            m_entries.append(entry);
++        }
++    }
++    m_hover = -1;
++    // (the files of every operation are read once, open or not: the filter by kind and the numbers of each kind
++    // need them all)
++    for (Entry &entry : m_entries) {
++        if (!entry.group) {
++            continue;
++        }
++        const auto members = m_members.constFind(entry.id);
++        if (members == m_members.cend()) {
++            loadChildren(entry.id, entry.url);
++            continue;
++        }
++        entry.listed = members->size();
++        entry.loaded = true;
++        entry.children.clear();
++        for (const Entry &child : *members) {
++            if (m_kinds == 0 || (m_kinds & acceptBit(child.name, child.mime, false))) {
++                entry.children.append(child);
++            }
++        }
++        if (isOpen(entry.id)) {
++            requestPreviews(entry.children.mid(0, m_showAll.contains(entry.id) ? 300 : s_shownChildren));
++        }
++    }
++    requestPreviews(m_entries);
++    layoutRows();
++}
++
++static void readEntries(const KIO::UDSEntryList &list, QList<int> *hues, const std::function<void(const KIO::UDSEntry &, int)> &add)
++{
++    Q_UNUSED(hues)
++    for (const KIO::UDSEntry &entry : list) {
++        if (entry.stringValue(KIO::UDSEntry::UDS_NAME) == QLatin1String(".")) {
++            continue;
++        }
++        int kind = entry.stringValue(KIO::UDSEntry::UDS_EXTRA + 8).toInt();
++        if (kind == 6) {
++            const int made = entry.stringValue(KIO::UDSEntry::UDS_EXTRA + 14).toInt();
++            kind = made == 1 ? 0 : made == 2 ? 1 : 2;
++        }
++        add(entry, entry.stringValue(KIO::UDSEntry::UDS_EXTRA + 11) == QLatin1String("automatic") ? 7 : kind);
++    }
++}
++
++void NgRecentCards::reload()
++{
++    if (m_loading || !m_url.isValid()) {
++        return;
++    }
++    m_loading = true;
++    auto fresh = std::make_shared<QList<Entry>>();
++    // (what was only opened is not in the list unless asked for: ng-recent adds it with "opened=1")
++    QUrl asked = listUrl();
++    if (m_events & 4) {
++        QUrlQuery query(asked);
++        query.addQueryItem(QStringLiteral("opened"), QStringLiteral("1"));
++        asked.setQuery(query);
++    }
++    const int filter = m_events | (m_who << 8);
++    KIO::ListJob *job = KIO::listDir(asked, KIO::HideProgressInfo);
++    const QUrl url = m_url;
++    connect(job, &KIO::ListJob::entries, this, [fresh](KIO::Job *, const KIO::UDSEntryList &list) {
++        readEntries(list, nullptr, [&fresh](const KIO::UDSEntry &entry, int hue) {
++            Entry e;
++            e.group = entry.stringValue(KIO::UDSEntry::UDS_EXTRA + 8) == QLatin1String("6");
++            e.name = entry.stringValue(KIO::UDSEntry::UDS_DISPLAY_NAME);
++            e.url = QUrl(entry.stringValue(KIO::UDSEntry::UDS_URL));
++            e.path = e.group ? entry.stringValue(KIO::UDSEntry::UDS_EXTRA + 9) : entry.stringValue(KIO::UDSEntry::UDS_LOCAL_PATH);
++            e.what = entry.stringValue(KIO::UDSEntry::UDS_COMMENT);
++            e.mime = entry.stringValue(KIO::UDSEntry::UDS_MIME_TYPE);
++            e.folder = entry.isDir();
++            e.size = e.folder ? -1 : entry.numberValue(KIO::UDSEntry::UDS_SIZE, -1);
++            e.when = entry.numberValue(KIO::UDSEntry::UDS_ACCESS_TIME, 0);
++            e.hue = hue;
++            e.count = entry.stringValue(KIO::UDSEntry::UDS_EXTRA + 10).toInt();
++            e.made = entry.stringValue(KIO::UDSEntry::UDS_EXTRA + 14).toInt();
++            e.automatic = hue == 7;
++            e.id = e.group ? e.url.path().section(QLatin1Char('/'), -1) : QString();
++            fresh->append(e);
++        });
++    });
++    connect(job, &KJob::result, this, [this, job, fresh, url, filter] {
++        m_loading = false;
++        if (url != m_url || filter != (m_events | (m_who << 8))) {
++            reload();
++            return;
++        }
++        if (job->error()) {
++            return;
++        }
++        // the hues: 0 new, 1 added, 2 modified, 3 downloaded, 4 made by an action, 5 opened, 7 on its own
++        fresh->removeIf([filter = filter & 0xff](const Entry &entry) {
++            const bool made = entry.hue == 0 || entry.hue == 1 || entry.hue == 3 || entry.hue == 4;
++            if (filter == 0) {
++                return entry.hue == 5; // (everything that was made or changed: not what was only opened)
++            }
++            // (what was done on its own, 7, is in a list of its own and goes with any choice there)
++            return !(((filter & 1) && made) || ((filter & 2) && entry.hue == 2) || ((filter & 4) && entry.hue == 5) || entry.hue == 7);
++        });
++        std::stable_sort(fresh->begin(), fresh->end(), [](const Entry &a, const Entry &b) {
++            return a.when > b.when;
++        });
++        m_listed = *fresh;
++        m_members.clear(); // (the operations may hold other files now: read again)
++        m_membersAsked.clear();
++        ++m_generation;
++        applyKinds();
++        Q_EMIT contentChanged();
++    });
++}
++
++void NgRecentCards::loadChildren(const QString &id, const QUrl &url)
++{
++    if (m_membersAsked.contains(id)) {
++        return;
++    }
++    m_membersAsked.insert(id);
++    const int generation = m_generation; // (an answer to a question of before the last reload is not this list's)
++    auto fresh = std::make_shared<QList<Entry>>();
++    KIO::ListJob *job = KIO::listDir(url, KIO::HideProgressInfo);
++    connect(job, &KIO::ListJob::entries, this, [fresh](KIO::Job *, const KIO::UDSEntryList &list) {
++        readEntries(list, nullptr, [&fresh](const KIO::UDSEntry &entry, int hue) {
++            if (entry.isDir()) {
++                return; // (the folders an operation made are not what one opens it for)
++            }
++            Entry e;
++            e.name = entry.stringValue(KIO::UDSEntry::UDS_DISPLAY_NAME);
++            e.url = QUrl(entry.stringValue(KIO::UDSEntry::UDS_URL));
++            e.path = entry.stringValue(KIO::UDSEntry::UDS_LOCAL_PATH);
++            e.what = entry.stringValue(KIO::UDSEntry::UDS_COMMENT);
++            e.mime = entry.stringValue(KIO::UDSEntry::UDS_MIME_TYPE);
++            e.size = entry.numberValue(KIO::UDSEntry::UDS_SIZE, -1);
++            e.when = entry.numberValue(KIO::UDSEntry::UDS_ACCESS_TIME, 0);
++            e.hue = hue;
++            fresh->append(e);
++        });
++    });
++    connect(job, &KJob::result, this, [this, fresh, id, generation] {
++        if (generation != m_generation || !m_membersAsked.contains(id)) {
++            return; // (the list was read again meanwhile: asked anew)
++        }
++        std::stable_sort(fresh->begin(), fresh->end(), [](const Entry &a, const Entry &b) {
++            return a.name.localeAwareCompare(b.name) < 0;
++        });
++        m_members.insert(id, *fresh);
++        applyKinds();
++        Q_EMIT contentChanged();
++    });
++}
++
++void NgRecentCards::requestPreviews(const QList<Entry> &entries)
++{
++    KFileItemList items;
++    for (const Entry &entry : entries) {
++        const bool pictured = entry.mime.startsWith(QLatin1String("image/")) || entry.mime.startsWith(QLatin1String("video/")) || entry.mime == QLatin1String("application/pdf");
++        if (!entry.group && !entry.folder && pictured && !entry.path.isEmpty() && !m_previewAsked.contains(entry.path) && items.size() < 80) {
++            m_previewAsked.insert(entry.path);
++            items.append(KFileItem(QUrl::fromLocalFile(entry.path), entry.mime));
++        }
++    }
++    if (items.isEmpty()) {
++        return;
++    }
++    if (m_previews.size() > 600) {
++        m_previews.clear();
++        m_previewAsked.clear();
++    }
++    auto *job = new KIO::PreviewJob(items, QSize(128, 128));
++    job->setScaleType(KIO::PreviewJob::Scaled);
++    connect(job, &KIO::PreviewJob::gotPreview, this, [this](const KFileItem &item, const QPixmap &pixmap) {
++        m_previews.insert(item.localPath(), pixmap);
++        viewport()->update();
++    });
++}
++
++void NgRecentCards::layoutRows()
++{
++    m_rows.clear();
++    m_hover = -1; // (rows by number: none is under the pointer until it moves)
++    m_hoverButton = -1;
++    const QFontMetrics metrics(font());
++    const int fileHeight = qMax(58, 2 * metrics.height() + 24);
++    const int width = viewport()->width() - 12;
++    const QDate today = QDate::currentDate();
++    QDate day;
++    int y = 4;
++    if (!m_folder.isEmpty()) {
++        // only one folder shows: said in a line of its own, with the way back
++        Row banner;
++        banner.type = Row::Banner;
++        banner.rect = QRect(6, y + 2, width, metrics.height() + 20);
++        m_rows.append(banner);
++        y = banner.rect.bottom() + 5;
++    }
++    for (int i = 0; i < m_entries.size(); ++i) {
++        const Entry &entry = m_entries.at(i);
++        if (!m_folder.isEmpty() && entry.path != m_folder && !entry.path.startsWith(m_folder + QLatin1Char('/'))) {
++            continue;
++        }
++        if (entry.group && m_kinds != 0 && entry.loaded && entry.children.isEmpty()) {
++            continue; // (none of its files is of the kinds asked for; before the day's title, which it must not leave alone)
++        }
++        const QDate date = QDateTime::fromSecsSinceEpoch(entry.when).date();
++        if (date != day) {
++            day = date;
++            Row title;
++            title.type = Row::Day;
++            title.date = date;
++            const int ago = date.daysTo(today);
++            title.text = ago == 0 ? ngTr("Today", "Oggi") : ago == 1 ? ngTr("Yesterday", "Ieri") : QLocale().toString(date, QStringLiteral("dddd d MMMM"));
++            title.rect = QRect(6, y + 6, width, metrics.height() + 8);
++            m_rows.append(title);
++            y = title.rect.bottom() + 1;
++        }
++        Row row;
++        row.type = entry.group ? Row::Group : Row::File;
++        row.entry = i;
++        row.rect = QRect(6, y, width, fileHeight);
++        m_rows.append(row);
++        y += fileHeight + s_gap;
++        if (entry.group && isOpen(entry.id)) {
++            // (every file where the list is narrowed to one folder: that is what one asked to see)
++            const int shown = (m_showAll.contains(entry.id) || !m_folder.isEmpty()) ? entry.children.size() : qMin(s_shownChildren, int(entry.children.size()));
++            for (int c = 0; c < shown; ++c) {
++                Row child;
++                child.entry = i;
++                child.child = c;
++                child.rect = QRect(6 + 44, y, width - 44, fileHeight);
++                m_rows.append(child);
++                y += fileHeight + s_gap;
++            }
++            Row foot;
++            foot.type = Row::Foot;
++            foot.entry = i;
++            foot.rect = QRect(6 + 44, y, width - 44, metrics.height() + 22);
++            m_rows.append(foot);
++            y += foot.rect.height() + s_gap + 4;
++        }
++    }
++    m_contentHeight = y + 8;
++    verticalScrollBar()->setRange(0, qMax(0, m_contentHeight - viewport()->height()));
++    verticalScrollBar()->setPageStep(viewport()->height());
++    verticalScrollBar()->setSingleStep(fileHeight / 2);
++    viewport()->update();
++}
++
++const NgRecentCards::Entry *NgRecentCards::entryOf(const Row &row) const
++{
++    if (row.entry < 0 || row.entry >= m_entries.size()) {
++        return nullptr;
++    }
++    const Entry &entry = m_entries.at(row.entry);
++    if (row.child >= 0) {
++        return row.child < entry.children.size() ? &entry.children.at(row.child) : nullptr;
++    }
++    return &entry;
++}
++
++int NgRecentCards::rowAt(const QPoint &pos) const
++{
++    const QPoint at = pos + QPoint(0, verticalScrollBar()->value());
++    for (int i = 0; i < m_rows.size(); ++i) {
++        if (m_rows.at(i).type != Row::Day && m_rows.at(i).type != Row::Banner && m_rows.at(i).rect.contains(at)) {
++            return i;
++        }
++    }
++    return -1;
++}
++
++void NgRecentCards::paintEntry(QPainter &painter, const Row &row, const Entry &entry, bool hovered)
++{
++    const QPalette pal = palette();
++    const bool dark = ngIsDark(pal);
++    const QColor ink = pal.color(QPalette::Text);
++    const QColor dim = faded(ink, 0.62);
++    const QColor hue = hueColor(entry.hue, dark);
++    const QRectF card = row.rect;
++    const bool child = row.child >= 0;
++    const bool selected = !entry.group && !m_selected.isEmpty() && entry.path == m_selected;
++    painter.setRenderHint(QPainter::Antialiasing);
++    painter.setPen(selected ? QPen(faded(pal.color(QPalette::Highlight), 0.9), 1.2) : Qt::NoPen);
++    // a card: a veil of the text's colour on the window (lighter for what is inside an operation)
++    const qreal veil = (dark ? 0.075 : 0.055) * (child ? 0.6 : 1) + (hovered ? 0.05 : 0) + (selected ? 0.04 : 0);
++    painter.setBrush(dark ? faded(QColor(255, 255, 255), veil) : faded(QColor(255, 255, 255), 0.42 + veil * 4));
++    painter.drawRoundedRect(card.adjusted(0.5, 0.5, -0.5, -0.5), 10, 10);
++
++    QFont plain = font();
++    QFont bold = plain;
++    bold.setWeight(QFont::DemiBold);
++    QFont small = plain;
++    small.setPointSizeF(plain.pointSizeF() * 0.92);
++    const QFontMetrics metrics(plain), smallMetrics(small), boldMetrics(bold);
++    const int x0 = row.rect.left();
++    const int midY = row.rect.center().y();
++    int x = x0 + 12;
++    if (entry.group) {
++        // the twisty, then the sign of what was done
++        const bool open = isOpen(entry.id);
++        QPainterPath twisty;
++        const QPointF c(x + 8, midY);
++        if (open) {
++            twisty.moveTo(c.x() - 5, c.y() - 3);
++            twisty.lineTo(c.x() + 5, c.y() - 3);
++            twisty.lineTo(c.x(), c.y() + 4);
++        } else {
++            twisty.moveTo(c.x() - 3, c.y() - 5);
++            twisty.lineTo(c.x() - 3, c.y() + 5);
++            twisty.lineTo(c.x() + 4, c.y());
++        }
++        twisty.closeSubpath();
++        painter.setPen(Qt::NoPen);
++        painter.setBrush(faded(ink, 0.7));
++        painter.drawPath(twisty);
++        x += 30;
++        const int side = qMin(row.rect.height() - 14, 46);
++        paintSign(painter, QRectF(x, midY - side / 2.0, side, side), entry.hue, hue);
++        x += side + 12;
++    } else {
++        if (!child) {
++            x += 30; // (in line with the names of the operations)
++        }
++        // the file: its picture when it has one, else a small sheet with its extension in the colour of what happened
++        const int tileH = row.rect.height() - 12, tileW = qRound(tileH * 0.86);
++        const QRectF tile(x, midY - tileH / 2.0, tileW, tileH);
++        const QPixmap preview = m_previews.value(entry.path);
++        QPainterPath clip;
++        clip.addRoundedRect(tile, 6, 6);
++        if (!preview.isNull()) {
++            painter.save();
++            painter.setClipPath(clip);
++            const QPixmap scaled = preview.scaled((tile.size() * devicePixelRatioF()).toSize(), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
++            const QSizeF shown = scaled.size() / devicePixelRatioF();
++            painter.drawPixmap(QRectF(tile.center().x() - shown.width() / 2, tile.center().y() - shown.height() / 2, shown.width(), shown.height()), scaled, scaled.rect());
++            painter.restore();
++            painter.setPen(QPen(faded(ink, 0.18), 1));
++            painter.setBrush(Qt::NoBrush);
++            painter.drawRoundedRect(tile.adjusted(0.5, 0.5, -0.5, -0.5), 6, 6);
++        } else {
++            painter.setPen(QPen(faded(ink, 0.14), 1));
++            painter.setBrush(dark ? faded(QColor(0, 0, 0), 0.28) : faded(QColor(255, 255, 255), 0.75));
++            painter.drawRoundedRect(tile.adjusted(0.5, 0.5, -0.5, -0.5), 6, 6);
++            QFont tiny = bold;
++            tiny.setPointSizeF(plain.pointSizeF() * 0.72);
++            painter.setFont(tiny);
++            painter.setPen(hue);
++            const QString extension = entry.folder ? ngTr("DIR", "DIR") : QFileInfo(entry.name).suffix().left(4).toUpper();
++            painter.drawText(tile.adjusted(5, 0, -3, -4), Qt::AlignLeft | Qt::AlignBottom, extension.isEmpty() ? QStringLiteral("·") : extension);
++        }
++        x += tileW + 12;
++    }
++
++    // from the right: the time, the size, for an operation how many files; what happened takes the middle
++    const int right = row.rect.right() - 14;
++    const int timeW = 64, sizeW = 84;
++    const QDateTime when = QDateTime::fromSecsSinceEpoch(entry.when);
++    painter.setFont(small);
++    painter.setPen(dim);
++    painter.drawText(QRect(right - timeW, row.rect.top(), timeW, row.rect.height()), Qt::AlignRight | Qt::AlignVCenter, QLocale().toString(when.time(), QLocale::ShortFormat));
++    if (entry.size >= 0) {
++        painter.drawText(QRect(right - timeW - sizeW, row.rect.top(), sizeW, row.rect.height()), Qt::AlignRight | Qt::AlignVCenter, QLocale().formattedDataSize(entry.size, 1));
++    }
++    const int infoRight = right - timeW - sizeW - 16;
++    const int whatLeft = x0 + qRound(row.rect.width() * (child ? 0.50 : 0.52));
++    const bool room = infoRight - whatLeft > 120;
++    int nameRight = room ? whatLeft - 16 : infoRight;
++    if (entry.group) {
++        // how many files, on a pill
++        painter.setFont(bold);
++        const QString count = QLocale().toString(entry.count) + QLatin1Char(' ') + (entry.count == 1 ? ngTr("file", "file") : ngTr("files", "file"));
++        const int pillW = boldMetrics.horizontalAdvance(count) + 22, pillH = boldMetrics.height() + 8;
++        const QRectF pill(infoRight - pillW, midY - pillH / 2.0, pillW, pillH);
++        painter.setPen(QPen(faded(ink, 0.16), 1));
++        painter.setBrush(faded(ink, dark ? 0.10 : 0.06));
++        painter.drawRoundedRect(pill, pillH / 2.0, pillH / 2.0);
++        painter.setPen(ink);
++        painter.drawText(pill, Qt::AlignCenter, count);
++        nameRight = int(pill.left()) - 16;
++    } else if (room) {
++        // what happened; the application that did it stands out
++        static const QRegularExpression byWhom(QStringLiteral("^(.*? (?:con|with) |.*?\\()(.+?)(\\)?)$"));
++        const QString what = smallMetrics.elidedText(entry.what, Qt::ElideRight, infoRight - whatLeft);
++        const auto match = byWhom.match(what);
++        const int baseline = midY + (smallMetrics.ascent() - smallMetrics.descent()) / 2;
++        painter.setFont(small);
++        if (match.hasMatch() && what == entry.what) {
++            painter.setPen(dim);
++            painter.drawText(whatLeft, baseline, match.captured(1));
++            int at = whatLeft + smallMetrics.horizontalAdvance(match.captured(1));
++            QFont strong = small;
++            strong.setWeight(QFont::DemiBold);
++            painter.setFont(strong);
++            painter.setPen(hue);
++            painter.drawText(at, baseline, match.captured(2));
++            at += QFontMetrics(strong).horizontalAdvance(match.captured(2));
++            painter.setFont(small);
++            painter.setPen(dim);
++            painter.drawText(at, baseline, match.captured(3));
++        } else {
++            painter.setPen(entry.hue >= 0 && entry.hue != 5 ? hue : dim);
++            painter.drawText(whatLeft, baseline, what);
++        }
++    }
++
++    // the name, and under it where it is (for an operation: where, and who did it)
++    QString title = entry.name;
++    QString under = homed(entry.group ? entry.path : QFileInfo(entry.path).path());
++    if (entry.group) {
++        title = (entry.made == 1 ? ngTr("New files in ", "Nuovi file in ") : entry.made == 2 ? ngTr("Files added to ", "File aggiunti in ") : ngTr("Files modified in ", "File modificati in "))
++            + entry.name;
++        static const QRegularExpression who(QStringLiteral(" (?:con|with) (.+)$|, (?:automatico|automatic)(?: \\((.+)\\))?$"));
++        const auto match = who.match(entry.what);
++        if (match.hasMatch()) {
++            under += QStringLiteral(" · ")
++                + (match.captured(1).isEmpty() ? ngTr("automatic", "automatico") + (match.captured(2).isEmpty() ? QString() : QStringLiteral(" (") + match.captured(2) + QLatin1Char(')'))
++                                               : ngTr("with ", "con ") + match.captured(1));
++        }
++    } else if (!room) {
++        under = entry.what + QStringLiteral(" · ") + under;
++    }
++    const int textW = qMax(40, nameRight - x);
++    const int lineGap = 2;
++    const int top = midY - (boldMetrics.height() + lineGap + smallMetrics.height()) / 2;
++    painter.setFont(bold);
++    painter.setPen(ink);
++    painter.drawText(x, top + boldMetrics.ascent(), boldMetrics.elidedText(title, Qt::ElideMiddle, textW));
++    painter.setFont(small);
++    painter.setPen(dim);
++    painter.drawText(x, top + boldMetrics.height() + lineGap + smallMetrics.ascent(), smallMetrics.elidedText(under, Qt::ElideMiddle, textW));
++}
++
++void NgRecentCards::paintFoot(QPainter &painter, const Row &row, const Entry &entry)
++{
++    const QPalette pal = palette();
++    const bool dark = ngIsDark(pal);
++    const QColor ink = pal.color(QPalette::Text);
++    QFont small = font();
++    small.setPointSizeF(small.pointSizeF() * 0.92);
++    const QFontMetrics metrics(small);
++    painter.setFont(small);
++    int x = row.rect.left() + 12;
++    const int midY = row.rect.center().y();
++    const bool all = m_showAll.contains(entry.id) || !m_folder.isEmpty();
++    const int shown = all ? entry.children.size() : qMin(s_shownChildren, int(entry.children.size()));
++    const int more = qMax(0, (m_kinds != 0 ? int(entry.children.size()) : entry.count) - shown);
++    QString lead;
++    if (!entry.loaded) {
++        lead = ngTr("Reading…", "Lettura…");
++    } else if (more > 0) {
++        lead = m_kinds != 0 ? ngTr("and %1 more of this kind", "e altri %1 di questo tipo").arg(QLocale().toString(more))
++                            : ngTr("and %1 more files", "e altri %1 file").arg(QLocale().toString(more));
++    } else if (m_kinds != 0 && entry.listed < entry.count) {
++        // (the first files of a long operation are listed one by one: the kinds were looked for among those)
++        lead = ngTr("looked for among the first %1 files", "cercati tra i primi %1 file").arg(QLocale().toString(entry.listed));
++    }
++    if (!lead.isEmpty()) {
++        painter.setPen(faded(ink, 0.62));
++        painter.drawText(x, midY + (metrics.ascent() - metrics.descent()) / 2, lead);
++        x += metrics.horizontalAdvance(lead) + 12;
++    }
++    struct Choice {
++        int action;
++        QString text;
++    };
++    QList<Choice> choices;
++    if (entry.loaded && !all && entry.children.size() > shown) {
++        // (the first files of a long operation are kept one by one; the rest are only counted)
++        choices.append({1, entry.children.size() < entry.count ? ngTr("Show the first %1", "Mostra i primi %1").arg(entry.children.size()) : ngTr("Show all", "Mostra tutti")});
++    }
++    choices.append({2, ngTr("Open the folder", "Apri la cartella")});
++    choices.append({3, ngTr("Hide this operation", "Nascondi questa operazione")});
++    choices.append({4, ngTr("Always leave this folder out", "Escludi sempre questa cartella")});
++    for (const Choice &choice : std::as_const(choices)) {
++        const int w = metrics.horizontalAdvance(choice.text) + 24, h = metrics.height() + 10;
++        if (x + w > row.rect.right() - 6) {
++            break;
++        }
++        const QRect rect(x, midY - h / 2, w, h);
++        const bool hovered = m_hoverButton >= 0 && m_hoverButton < m_buttons.size() && m_buttons.at(m_hoverButton).entry == row.entry && m_buttons.at(m_hoverButton).action == choice.action;
++        painter.setRenderHint(QPainter::Antialiasing);
++        painter.setPen(QPen(faded(ink, hovered ? 0.34 : 0.18), 1));
++        painter.setBrush(faded(ink, (dark ? 0.09 : 0.05) + (hovered ? 0.07 : 0)));
++        painter.drawRoundedRect(QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5), h / 2.0, h / 2.0);
++        painter.setPen(ink);
++        painter.drawText(rect, Qt::AlignCenter, choice.text);
++        m_buttons.append({rect, row.entry, choice.action});
++        x += w + 8;
++    }
++}
++
++void NgRecentCards::paintEvent(QPaintEvent *)
++{
++    QPainter painter(viewport());
++    const int offset = verticalScrollBar()->value();
++    painter.translate(0, -offset);
++    const QRect visible(0, offset, viewport()->width(), viewport()->height());
++    const QPalette pal = palette();
++    const bool dark = ngIsDark(pal);
++    m_buttons.clear();
++    if (m_rows.isEmpty()) { // (no entries, or only operations none of whose files is of the kinds asked for)
++        painter.setPen(faded(pal.color(QPalette::Text), 0.6));
++        painter.drawText(QRect(0, offset, viewport()->width(), viewport()->height()), Qt::AlignCenter,
++                         m_loading ? ngTr("Reading what happened lately…", "Lettura di ciò che è successo di recente…")
++                             : m_events == 0 && m_kinds == 0 ? ngTr("Nothing happened lately", "Non è successo nulla di recente")
++                                             : ngTr("Nothing of this kind lately", "Niente di questo tipo di recente"));
++        return;
++    }
++    for (int i = 0; i < m_rows.size(); ++i) {
++        const Row &row = m_rows.at(i);
++        if (!row.rect.intersects(visible)) {
++            continue;
++        }
++        if (row.type == Row::Day) {
++            QFont title = font();
++            title.setWeight(QFont::Bold);
++            title.setPointSizeF(title.pointSizeF() * 0.94);
++            painter.setFont(title);
++            painter.setPen(faded(pal.color(QPalette::Text), 0.66));
++            painter.drawText(row.rect.adjusted(8, 0, 0, 0), Qt::AlignLeft | Qt::AlignVCenter, row.text);
++            continue;
++        }
++        if (row.type == Row::Banner) {
++            const QColor ink = pal.color(QPalette::Text);
++            painter.setRenderHint(QPainter::Antialiasing);
++            painter.setPen(Qt::NoPen);
++            painter.setBrush(faded(pal.color(QPalette::Highlight), dark ? 0.22 : 0.14));
++            painter.drawRoundedRect(QRectF(row.rect), 10, 10);
++            painter.setFont(font());
++            const QFontMetrics metrics(font());
++            const QString text = ngTr("Only what is in %1", "Solo ciò che è in %1").arg(homed(m_folder));
++            const QString back = ngTr("Show everything", "Mostra tutto");
++            const int w = metrics.horizontalAdvance(back) + 24, h = metrics.height() + 10;
++            const QRect button(row.rect.right() - w - 8, row.rect.center().y() - h / 2, w, h);
++            painter.setPen(ink);
++            painter.drawText(row.rect.adjusted(12, 0, -w - 20, 0), Qt::AlignLeft | Qt::AlignVCenter,
++                             metrics.elidedText(text, Qt::ElideMiddle, row.rect.width() - w - 32));
++            painter.setPen(QPen(faded(ink, 0.24), 1));
++            painter.setBrush(faded(ink, dark ? 0.10 : 0.06));
++            painter.drawRoundedRect(QRectF(button).adjusted(0.5, 0.5, -0.5, -0.5), h / 2.0, h / 2.0);
++            painter.setPen(ink);
++            painter.drawText(button, Qt::AlignCenter, back);
++            m_buttons.append({button, -1, 5});
++            continue;
++        }
++        const Entry &owner = m_entries.at(row.entry);
++        if (row.type == Row::Foot) {
++            paintFoot(painter, row, owner);
++            continue;
++        }
++        if (const Entry *entry = entryOf(row)) {
++            paintEntry(painter, row, *entry, i == m_hover);
++        }
++    }
++    // what is inside an open operation hangs from a line in its colour
++    for (int i = 0; i < m_rows.size(); ++i) {
++        const Row &row = m_rows.at(i);
++        if (row.type != Row::Group || !isOpen(m_entries.at(row.entry).id)) {
++            continue;
++        }
++        int bottom = row.rect.bottom();
++        for (int j = i + 1; j < m_rows.size() && m_rows.at(j).entry == row.entry && m_rows.at(j).type != Row::Group; ++j) {
++            bottom = m_rows.at(j).rect.bottom();
++        }
++        if (bottom > row.rect.bottom() && QRect(0, row.rect.bottom(), 10, bottom - row.rect.bottom()).intersects(visible)) {
++            painter.setPen(QPen(faded(hueColor(m_entries.at(row.entry).hue, dark), 0.55), 2, Qt::SolidLine, Qt::RoundCap));
++            painter.drawLine(QPointF(row.rect.left() + 32, row.rect.bottom() + 6), QPointF(row.rect.left() + 32, bottom - 2));
++        }
++    }
++}
++
++void NgRecentCards::resizeEvent(QResizeEvent *event)
++{
++    QAbstractScrollArea::resizeEvent(event);
++    layoutRows();
++}
++
++void NgRecentCards::scrollContentsBy(int, int)
++{
++    viewport()->update();
++}
++
++void NgRecentCards::mouseMoveEvent(QMouseEvent *event)
++{
++    const QPoint at = event->pos() + QPoint(0, verticalScrollBar()->value());
++    int button = -1;
++    for (int i = 0; i < m_buttons.size(); ++i) {
++        if (m_buttons.at(i).rect.contains(at)) {
++            button = i;
++        }
++    }
++    const int row = rowAt(event->pos());
++    const bool clickable = button >= 0 || (row >= 0 && m_rows.at(row).type != Row::Foot);
++    viewport()->setCursor(clickable ? Qt::PointingHandCursor : Qt::ArrowCursor);
++    if (row != m_hover || button != m_hoverButton) {
++        m_hover = row;
++        m_hoverButton = button;
++        viewport()->update();
++    }
++}
++
++void NgRecentCards::leaveEvent(QEvent *event)
++{
++    m_hover = -1;
++    m_hoverButton = -1;
++    viewport()->update();
++    QAbstractScrollArea::leaveEvent(event);
++}
++
++void NgRecentCards::open(const Entry &entry)
++{
++    if (entry.path.isEmpty()) {
++        return;
++    }
++    if (entry.folder || entry.group) {
++        Q_EMIT folderRequested(QUrl::fromLocalFile(entry.path));
++        return;
++    }
++    Q_EMIT chosen(QUrl::fromLocalFile(entry.path));
++}
++
++void NgRecentCards::showDay(const QDate &day)
++{
++    // (the days come newest first: the one asked for, or the first that is earlier)
++    int target = verticalScrollBar()->maximum();
++    for (const Row &row : std::as_const(m_rows)) {
++        if (row.type == Row::Day && row.date <= day) {
++            target = qMin(target, qMax(0, row.rect.top() - 6));
++            break;
++        }
++    }
++    // the list glides there, so that one sees which way and how far it went; at once where animations are off
++    QScrollBar *bar = verticalScrollBar();
++    if (m_glide) {
++        m_glide->stop();
++    }
++    const int distance = qAbs(target - bar->value());
++    if (distance == 0 || style()->styleHint(QStyle::SH_Widget_Animation_Duration, nullptr, this) <= 0) {
++        bar->setValue(target);
++        return;
++    }
++    if (!m_glide) {
++        m_glide = new QPropertyAnimation(bar, "value", this);
++        m_glide->setEasingCurve(QEasingCurve::OutCubic);
++    }
++    // (longer for a longer way, within bounds: a jump across two weeks is not a blur, a step to yesterday not a wait)
++    m_glide->setDuration(qBound(220, 180 + distance / 12, 520));
++    m_glide->setStartValue(bar->value());
++    m_glide->setEndValue(target);
++    m_glide->start();
++}
++
++QString NgRecentCards::folder() const
++{
++    return m_folder;
++}
++
++void NgRecentCards::setFolder(const QString &folder)
++{
++    if (folder == m_folder) {
++        return;
++    }
++    m_folder = folder;
++    m_selected.clear();
++    verticalScrollBar()->setValue(0);
++    if (!m_folder.isEmpty()) {
++        // (its operations show all their files now: the pictures of those that were not on show are asked for)
++        for (const Entry &entry : std::as_const(m_entries)) {
++            if (entry.group && (entry.path == m_folder || entry.path.startsWith(m_folder + QLatin1Char('/')))) {
++                requestPreviews(entry.children.mid(0, 300));
++            }
++        }
++    }
++    layoutRows();
++    Q_EMIT folderChanged();
++}
++
++void NgRecentCards::act(const Button &button)
++{
++    if (button.action == 5) {
++        setFolder(QString()); // (the line over a list narrowed to one folder: back to everything)
++        return;
++    }
++    if (button.entry < 0 || button.entry >= m_entries.size()) {
++        return;
++    }
++    const Entry entry = m_entries.at(button.entry);
++    switch (button.action) {
++    case 1:
++        m_showAll.insert(entry.id);
++        requestPreviews(entry.children);
++        layoutRows();
++        break;
++    case 2:
++        Q_EMIT folderRequested(QUrl::fromLocalFile(entry.path));
++        break;
++    case 3: {
++        // ng-recent leaves out the operations listed here (its own settings: Dialog NG reads the same list)
++        QSettings settings(QStringLiteral("ng-recent"), QStringLiteral("list"));
++        QStringList hidden = settings.value(QStringLiteral("HiddenOperations")).toStringList();
++        hidden.append(entry.id);
++        settings.setValue(QStringLiteral("HiddenOperations"), hidden.mid(qMax(0, int(hidden.size()) - 500)));
++        settings.sync();
++        m_toggled.remove(entry.id);
++        reload();
++        break;
++    }
++    case 4: {
++        // a line more in what the file change service leaves out for this user: it reads the file again at once
++        const QString home = QDir::homePath();
++        if (!entry.path.startsWith(home + QLatin1Char('/'))) {
++            break;
++        }
++        m_toggled.remove(entry.id);
++        leaveOut(entry.path.mid(home.size() + 1) + QLatin1Char('/'));
++        break;
++    }
++    }
++}
++
++void NgRecentCards::wheelEvent(QWheelEvent *event)
++{
++    if (m_glide) {
++        m_glide->stop(); // (the wheel takes over from a glide under way)
++    }
++    QAbstractScrollArea::wheelEvent(event);
++}
++
++void NgRecentCards::mousePressEvent(QMouseEvent *event)
++{
++    if (event->button() != Qt::LeftButton) {
++        return;
++    }
++    const QPoint at = event->pos() + QPoint(0, verticalScrollBar()->value());
++    for (const Button &button : std::as_const(m_buttons)) {
++        if (button.rect.contains(at)) {
++            act(button);
++            return;
++        }
++    }
++    const int index = rowAt(event->pos());
++    if (index < 0) {
++        m_selected.clear();
++        viewport()->update();
++        return;
++    }
++    const Row row = m_rows.at(index);
++    if (row.type == Row::Group) {
++        // an operation opens in place, and closes
++        const QString id = m_entries.at(row.entry).id;
++        const bool wasOpen = isOpen(id);
++        if (m_toggled.contains(id)) {
++            m_toggled.remove(id);
++        } else {
++            m_toggled.insert(id);
++        }
++        if (wasOpen) {
++            m_showAll.remove(id);
++        } else {
++            // (closed until now: the pictures of its first files were never asked for)
++            requestPreviews(m_entries.at(row.entry).children.mid(0, s_shownChildren));
++        }
++        layoutRows();
++        return;
++    }
++    if (row.type == Row::File) {
++        if (const Entry *entry = entryOf(row)) {
++            m_selected = entry->path;
++            viewport()->update();
++            Q_EMIT highlighted(QUrl::fromLocalFile(entry->path)); // (the dialog writes its name)
++            if (style()->styleHint(QStyle::SH_ItemView_ActivateItemOnSingleClick, nullptr, this)) {
++                open(*entry);
++            }
++        }
++    }
++}
++
++void NgRecentCards::mouseDoubleClickEvent(QMouseEvent *event)
++{
++    const int index = rowAt(event->pos());
++    if (event->button() != Qt::LeftButton || index < 0 || m_rows.at(index).type != Row::File || style()->styleHint(QStyle::SH_ItemView_ActivateItemOnSingleClick, nullptr, this)) {
++        return;
++    }
++    if (const Entry *entry = entryOf(m_rows.at(index))) {
++        open(*entry);
++    }
++}
++
++void NgRecentCards::leaveOut(const QString &line)
++{
++    // a line more in what the file change service leaves out for this user: it reads the file again at once
++    const QString folder = QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + QStringLiteral("/ng-fsevents");
++    QDir().mkpath(folder);
++    QFile file(folder + QStringLiteral("/exclude"));
++    if (file.open(QIODevice::WriteOnly | QIODevice::Append)) {
++        file.write((QLatin1Char('\n') + line + QLatin1Char('\n')).toUtf8());
++        file.close();
++    }
++    QTimer::singleShot(3500, this, &NgRecentCards::reload); // (the service reads the file again, and ng-recent keeps its list for three seconds)
++}
++
++void NgRecentCards::contextMenuEvent(QContextMenuEvent *event)
++{
++    const int index = rowAt(event->pos());
++    if (index < 0 || m_rows.at(index).type == Row::Foot) {
++        return;
++    }
++    const Entry *found = entryOf(m_rows.at(index));
++    if (!found || found->path.isEmpty()) {
++        return;
++    }
++    const Entry entry = *found;
++    QMenu menu(this);
++    if (!entry.group) {
++        menu.addAction(QIcon::fromTheme(QStringLiteral("document-open")), ngTr("Open", "Apri"), this, [this, entry] {
++            open(entry);
++        });
++    }
++    menu.addAction(QIcon::fromTheme(QStringLiteral("folder-open")), entry.group || entry.folder ? ngTr("Open the folder", "Apri la cartella") : ngTr("Open the folder it is in", "Apri la cartella che lo contiene"),
++                   this, [this, entry] {
++                       Q_EMIT folderRequested(QUrl::fromLocalFile(entry.group || entry.folder ? entry.path : QFileInfo(entry.path).path()));
++                   });
++    menu.addAction(QIcon::fromTheme(QStringLiteral("edit-copy")), ngTr("Copy the path", "Copia il percorso"), this, [entry] {
++        QApplication::clipboard()->setText(entry.path);
++    });
++    // what the list should stop telling about: this kind of file by its ending, or this folder (a line more in the
++    // file change service's exclusions; only what is in the home can be left out there)
++    const QString home = QDir::homePath();
++    if (entry.path.startsWith(home + QLatin1Char('/'))) {
++        menu.addSeparator();
++        if (entry.group || entry.folder) {
++            menu.addAction(QIcon::fromTheme(QStringLiteral("view-hidden")), ngTr("Always leave this folder out", "Escludi sempre questa cartella"), this, [this, entry, home] {
++                leaveOut(entry.path.mid(home.size() + 1) + QLatin1Char('/'));
++            });
++        } else {
++            static const QRegularExpression plain(QStringLiteral("^[A-Za-z0-9_+-]{1,16}$"));
++            const QString ending = QFileInfo(entry.path).suffix().toLower();
++            if (plain.match(ending).hasMatch()) {
++                menu.addAction(QIcon::fromTheme(QStringLiteral("view-hidden")),
++                               ngTr("Always leave this type of file out (*.%1)", "Escludi sempre questo tipo di file (*.%1)").arg(ending), this, [this, ending] {
++                                   leaveOut(QStringLiteral("*.") + ending);
++                               });
++            }
++        }
++    }
++    menu.exec(event->globalPos());
++}
++
++#include "moc_ngrecentcards_p.cpp"
+diff -ruN a/src/filewidgets/ngrecentcards_p.h b/src/filewidgets/ngrecentcards_p.h
+--- a/src/filewidgets/ngrecentcards_p.h	1970-01-01 01:00:00.000000000 +0100
++++ b/src/filewidgets/ngrecentcards_p.h	2026-11-30 11:59:18.258613103 +0100
+@@ -0,0 +1,165 @@
++/*
++    This file is part of the KDE libraries (kio-ng)
++    SPDX-FileCopyrightText: 2026 Morzilla
++
++    SPDX-License-Identifier: LGPL-2.0-or-later
++*/
++
++// kio-ng: the list of what happened lately (ngrecent:/, the ng-recent component) as the file dialog shows it: cards
++// by day, things done in one go as one card that opens in place on its files. The same view as Dolphin NG's
++// (src/views/ngrecentview.cpp there), with what a dialog needs: a click names the file, a double click chooses it,
++// and only the files the dialog's filter lets through are shown.
++
++#pragma once
++
++#include <QAbstractScrollArea>
++#include <QDate>
++#include <QHash>
++#include <QPixmap>
++#include <QSet>
++#include <QUrl>
++
++class QTimer;
++
++class QPropertyAnimation;
++
++/**
++ * dolphin-ng: the list of what happened lately (ng-recent, ngrecent:/) as a story of the days: one card per file
++ * with what happened to it, which application did it, its size and the time; things done in one go (an archive
++ * unpacked, a synchronisation) are one card that opens in place on its files, with what can be done about it
++ * underneath. It stands in for the item view while that list is on show (NG setting RECENT_LOOK, "classic" for
++ * the item view).
++ */
++class NgRecentCards : public QAbstractScrollArea
++{
++    Q_OBJECT
++
++public:
++    explicit NgRecentCards(QWidget *parent = nullptr);
++
++    void setUrl(const QUrl &url);
++    /** reads the list again (the window's Reload) */
++    void refresh();
++    /**
++     * What to see. @p events: a sum of 1 what is new (made, downloaded, added), 2 what was modified, 4 what was only
++     * opened; 0: everything that was made or changed. @p kinds: a sum of 1 << NgKind::Category (pictures, documents…);
++     * 0: every kind. Within each the choices add up (new or modified); the two together narrow (… that are pictures).
++     * @p who: 1 what the user did, 2 what was done by things that work on their own (a synchronisation, an updater),
++     * 3 both.
++     */
++    void setFilters(int events, int kinds, int who = 1);
++    int eventFilter() const;
++    int kindFilter() const;
++    /** only files of these names (patterns with * and ?) or of these types show; both empty: every file. As the
++     *  dialog's own filter and its kinds of file say */
++    void setAccept(const QStringList &patterns, const QStringList &types);
++    QUrl url() const;
++    /** scrolls to what happened on @p day (to the nearest earlier day when the list has nothing of that one) */
++    void showDay(const QDate &day);
++    /** only what is in @p folder (a path) shows, under a line that says so and takes the limit away; empty: everything */
++    void setFolder(const QString &folder);
++    QString folder() const;
++
++Q_SIGNALS:
++    /** the list was narrowed to a folder, or shows everything again (see setFolder) */
++    void folderChanged();
++    /** the list was read again: other kinds of file may be in it */
++    void contentChanged();
++
++    /** a folder is to be shown (the folder of an operation, the one a file is in) */
++    void folderRequested(const QUrl &url);
++    /** a file was clicked: the dialog names it */
++    void highlighted(const QUrl &url);
++    /** a file was chosen (double click, "Open" in its menu): the dialog takes it */
++    void chosen(const QUrl &url);
++
++protected:
++    void paintEvent(QPaintEvent *event) override;
++    void resizeEvent(QResizeEvent *event) override;
++    void mouseMoveEvent(QMouseEvent *event) override;
++    void mousePressEvent(QMouseEvent *event) override;
++    void wheelEvent(QWheelEvent *event) override;
++    void mouseDoubleClickEvent(QMouseEvent *event) override;
++    void leaveEvent(QEvent *event) override;
++    void contextMenuEvent(QContextMenuEvent *event) override;
++    void scrollContentsBy(int dx, int dy) override;
++
++private:
++    struct Entry {
++        QString name;
++        QString path; // the real file or, for an operation, the folder its files are in
++        QUrl url; // what to list for an operation, what to open for a file
++        QString what; // "Modified with GIMP"
++        QString mime;
++        qint64 size = -1;
++        qint64 when = 0; // seconds
++        int hue = -1;
++        bool folder = false;
++        bool group = false;
++        int count = 0;
++        int made = 0;
++        bool automatic = false;
++        QString id; // for an operation: its number
++        QList<Entry> children;
++        bool loaded = false;
++        int listed = 0; // an operation: how many of its files ng-recent listed (before the filter by kind)
++    };
++    struct Row {
++        enum Type { Day, File, Group, Foot, Banner } type = File;
++        QDate date; // Day: which one
++        QRect rect;
++        int entry = -1; // index into m_entries
++        int child = -1; // index into its children, or -1
++        QString text; // Day: its title
++    };
++    struct Button {
++        QRect rect;
++        int entry = -1;
++        int action = 0; // 1 show all, 2 open the folder, 3 hide this operation, 4 always leave this folder out
++    };
++
++    void reload();
++    void loadChildren(const QString &id, const QUrl &url);
++    void layoutRows();
++    void applyKinds();
++    void requestPreviews(const QList<Entry> &entries);
++    int rowAt(const QPoint &pos) const;
++    const Entry *entryOf(const Row &row) const;
++    void open(const Entry &entry);
++    void act(const Button &button);
++    void paintEntry(QPainter &painter, const Row &row, const Entry &entry, bool hovered);
++    void paintFoot(QPainter &painter, const Row &row, const Entry &entry);
++
++    QUrl m_url;
++    QList<Entry> m_entries;
++    QList<Row> m_rows;
++    QList<Button> m_buttons;
++    QSet<QString> m_toggled; // the operations clicked: closed when they start open, open when they start closed
++    bool isOpen(const QString &id) const;
++    QSet<QString> m_showAll;
++    QHash<QString, QPixmap> m_previews; // path -> picture
++    QSet<QString> m_previewAsked;
++    int m_hover = -1;
++    int m_hoverButton = -1;
++    QString m_selected; // the path of the selected file (not its row: the rows are made anew when anything opens)
++    int m_contentHeight = 0;
++    bool m_loading = false;
++    int m_events = 0;
++    int m_kinds = 0; // 1 while only some files are let through (see setAccept)
++    QStringList m_patterns;
++    QStringList m_types;
++    int acceptBit(const QString &name, const QString &mime, bool folder) const;
++    int m_who = 1;
++    bool m_whoChosen = false; // whether m_who was chosen here (else the address says whose changes are listed)
++    QPropertyAnimation *m_glide = nullptr; // the scrolling of showDay()
++    QString m_folder; // only what is in this folder shows (see setFolder)
++    int m_generation = 0; // goes up with every reload: answers about the members of an older list are dropped
++    static int whoOf(const QUrl &url);
++    void leaveOut(const QString &line); // a line more in the file change service's exclusions of this user
++    QUrl listUrl() const; // the list asked of ng-recent for m_who
++    QHash<QString, QList<Entry>> m_members; // operation -> the files ng-recent lists for it
++    QSet<QString> m_membersAsked;
++    QList<Entry> m_listed; // what the list holds, before the filter by kind
++    QString m_stamp;
++    QTimer *m_refresh;
++};
 diff -ruN a/src/kioworkers/CMakeLists.txt b/src/kioworkers/CMakeLists.txt
---- a/src/kioworkers/CMakeLists.txt	2026-11-29 21:56:24.046652319 +0100
-+++ b/src/kioworkers/CMakeLists.txt	2026-11-29 21:57:04.262355219 +0100
+--- a/src/kioworkers/CMakeLists.txt	2026-11-30 11:59:18.215330088 +0100
++++ b/src/kioworkers/CMakeLists.txt	2026-11-30 11:59:18.309955609 +0100
 @@ -2,7 +2,7 @@
  
  add_subdirectory( file )

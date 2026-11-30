@@ -46,11 +46,16 @@ It looks and works like [Dolphin NG](https://github.com/Morzilla/dolphin-ng):
 ![The quick preview](screenshots/quick-preview.png)
 
 **Recent Files that tell what happened.** With [ng-recent](https://github.com/Morzilla/ng-recent) installed, the
-"Recent Files" place lists what was downloaded, made, added or modified lately, the latest first, with the event
-and the program under each name: the picture you just pasted into a folder or the file you just downloaded is
-the first thing an upload window offers. With the [ng-fsevents](https://github.com/Morzilla/ng-fsevents) service
-it also has what programs changed anywhere in the home. KDE's own list comes back with `RecentLegacy=true`, and
-"Recent Locations" with `RecentLocations=true`, in the `[View]` group of `~/.config/dialog-ngrc`.
+"Recent Files" place is the view Dolphin NG has for it: one card per file under the day it happened, with what
+happened to it, the application that did it, its size and the time. Things done in one go (an archive unpacked, a
+folder of files saved together) are one card that opens in place on its files. A click on a file names it, a
+double click chooses it; a folder or an operation leads to its folder. The strip says what to see: **Created**,
+**Modified**, **Opened** (each on or off), **By me** or **By others** (what programs did on their own), then the
+kinds of file, and only what the application's own filter lets through is shown. With the
+[ng-fsevents](https://github.com/Morzilla/ng-fsevents) service the list also has what programs changed anywhere
+in the home, and which program. KDE's own list comes back with `RecentLegacy=true`, and "Recent Locations" with
+`RecentLocations=true`, in the `[View]` group of `~/.config/dialog-ngrc`. A dialog that asks for a folder keeps
+the plain list.
 
 ![Recent Files in the Open window](screenshots/recent-files.png)
 
