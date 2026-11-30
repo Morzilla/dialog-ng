@@ -19,7 +19,7 @@ index 00c5fca..c39fced 100644
  
  set(_deprecated_public_header)
 diff --git a/src/filewidgets/kdiroperator.cpp b/src/filewidgets/kdiroperator.cpp
-index 40a009b..ad0ab7c 100644
+index 40a009b..e8249a7 100644
 --- a/src/filewidgets/kdiroperator.cpp
 +++ b/src/filewidgets/kdiroperator.cpp
 @@ -874,6 +874,11 @@ void KDirOperator::setIconSize(int value)
@@ -46,7 +46,18 @@ index 40a009b..ad0ab7c 100644
      d->m_previewGenerator->updateIcons();
  
      Q_EMIT currentIconSizeChanged(size);
-@@ -1727,6 +1735,11 @@ void KDirOperator::setViewInternal(QAbstractItemView *view)
+@@ -979,7 +987,9 @@ void KDirOperator::rereadDir()
+ 
+ bool KDirOperatorPrivate::isSchemeSupported(const QString &scheme) const
+ {
+-    return m_supportedSchemes.isEmpty() || m_supportedSchemes.contains(scheme);
++    // kio-ng: the list of what happened lately is a list of local files: shown where local files are allowed
++    return m_supportedSchemes.isEmpty() || m_supportedSchemes.contains(scheme)
++        || (scheme == QLatin1String("ngrecent") && m_supportedSchemes.contains(QLatin1String("file")));
+ }
+ 
+ bool KDirOperatorPrivate::openUrl(const QUrl &url, KDirLister::OpenUrlFlags flags)
+@@ -1727,6 +1737,11 @@ void KDirOperator::setViewInternal(QAbstractItemView *view)
  
      KFileItemDelegate *delegate = new KFileItemDelegate(d->m_itemView);
      d->m_itemView->setItemDelegate(delegate);
@@ -58,7 +69,7 @@ index 40a009b..ad0ab7c 100644
      d->m_itemView->viewport()->setAttribute(Qt::WA_Hover);
      d->m_itemView->setContextMenuPolicy(Qt::CustomContextMenu);
      d->m_itemView->setMouseTracking(true);
-@@ -1795,6 +1808,10 @@ void KDirOperator::setViewInternal(QAbstractItemView *view)
+@@ -1795,6 +1810,10 @@ void KDirOperator::setViewInternal(QAbstractItemView *view)
      const bool previewForcedToTrue = d->m_inlinePreviewState == KDirOperatorPrivate::ForcedToTrue;
      const bool previewShown = d->m_inlinePreviewState == KDirOperatorPrivate::NotForced ? d->m_showPreviews : previewForcedToTrue;
      d->m_itemView->setIconSize(previewForcedToTrue ? QSize(KIconLoader::SizeHuge, KIconLoader::SizeHuge) : QSize(d->m_iconSize, d->m_iconSize));
@@ -1460,6 +1471,23 @@ index 3e033cf..6f2354c 100644
          const auto leftModifiedTime = leftFileItem.entry().numberValue(KIO::UDSEntry::UDS_MODIFICATION_TIME);
          const auto rightModifiedTime = rightFileItem.entry().numberValue(KIO::UDSEntry::UDS_MODIFICATION_TIME);
  
+diff --git a/src/filewidgets/kfileplacesmodel.cpp b/src/filewidgets/kfileplacesmodel.cpp
+index 30b974a..948915c 100644
+--- a/src/filewidgets/kfileplacesmodel.cpp
++++ b/src/filewidgets/kfileplacesmodel.cpp
+@@ -925,6 +925,12 @@ QList<KFilePlacesItem *> KFilePlacesModelPrivate::loadBookmarkList()
+             bool allowedHere = appName.isEmpty() || appName == QCoreApplication::instance()->applicationName();
+             bool isSupportedUrl = isBalooUrl(url) ? fileIndexingEnabled : true;
+             bool isSupportedScheme = supportedSchemes.isEmpty() || supportedSchemes.contains(url.scheme());
++            // kio-ng: "Recent Files" stays where only local files are allowed (the dialog the desktop portal shows for
++            // Flatpak applications, browsers, Telegram): with ng-recent its list is local files, each chosen as one
++            if (!isSupportedScheme && url == QUrl(QStringLiteral("recentlyused:/files")) && supportedSchemes.contains(QLatin1String("file"))
++                && KProtocolInfo::isKnownProtocol(QStringLiteral("ngrecent"))) {
++                isSupportedScheme = true;
++            }
+ 
+             if (isSupportedScheme && isSupportedUrl && allowedHere) {
+                 // TODO: Update bookmark internal element
 diff --git a/src/filewidgets/kfileplacesview.cpp b/src/filewidgets/kfileplacesview.cpp
 index dc8f0f3..d1822da 100644
 --- a/src/filewidgets/kfileplacesview.cpp
@@ -1645,7 +1673,7 @@ index dc8f0f3..d1822da 100644
          } else {
              q->setRowHidden(i, false);
 diff --git a/src/filewidgets/kfilewidget.cpp b/src/filewidgets/kfilewidget.cpp
-index 86abbf2..3dba38a 100644
+index 86abbf2..358aaaf 100644
 --- a/src/filewidgets/kfilewidget.cpp
 +++ b/src/filewidgets/kfilewidget.cpp
 @@ -48,6 +48,7 @@
@@ -2391,7 +2419,7 @@ index 86abbf2..3dba38a 100644
 +        // the click would lead nowhere)
 +        const QStringList allowed = m_ops->supportedSchemes();
 +        if (url.scheme() == QLatin1String("recentlyused") && url.path() == QLatin1String("/files") && KProtocolInfo::isKnownProtocol(QStringLiteral("ngrecent"))
-+            && (allowed.isEmpty() || allowed.contains(QLatin1String("ngrecent")))
++            && (allowed.isEmpty() || allowed.contains(QLatin1String("ngrecent")) || allowed.contains(QLatin1String("file")))
 +            && !KConfigGroup(KSharedConfig::openConfig(QStringLiteral("dialog-ngrc")), QStringLiteral("View")).readEntry("RecentLegacy", false)
 +            && KConfigGroup(KSharedConfig::openConfig(QStringLiteral("dolphinrc")), QStringLiteral("DolphinNG")).readEntry("RECENT_LEGACY", QString()) != QLatin1String("1")) {
 +            // (with the place's name as its title: the location bar shows that, not "ngrecent:")

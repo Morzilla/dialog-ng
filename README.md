@@ -55,7 +55,8 @@ kinds of file, and only what the application's own filter lets through is shown.
 [ng-fsevents](https://github.com/Morzilla/ng-fsevents) service the list also has what programs changed anywhere
 in the home, and which program. KDE's own list comes back with `RecentLegacy=true`, and "Recent Locations" with
 `RecentLocations=true`, in the `[View]` group of `~/.config/dialog-ngrc`. A dialog that asks for a folder keeps
-the plain list.
+the plain list. The place is there also in the dialogs that allow only local files (the ones the desktop portal
+shows for Flatpak applications, browsers, Telegram): what it lists are local files, and each is given back as one.
 
 ![Recent Files in the Open window](screenshots/recent-files.png)
 
