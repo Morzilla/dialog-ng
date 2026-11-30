@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-%global commit      771487f595067a00a8bbb36ae3ecc75e977bd757
+%global commit      67ee2df3ca619cf160dda2c8d03ee97dd02cff11
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
-%global snapdate    202611292157
+%global snapdate    202611301159
 # built from the KIO release each Fedora ships: the patched library must match the installed one
 %if 0%{?fedora} >= 45
 %global kio         6.32.0
@@ -115,6 +115,10 @@ EOT
 %config(noreplace) %{_sysconfdir}/xdg/plasma-workspace/env/dialog-ng.sh
 
 %changelog
+* Mon Nov 30 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 6.32.0^202611301159git67ee2df-1
+- Recent Files as cards by day, with operations that open in place; what happened and by whom in the strip
+- A click names the file, a double click chooses it; only what the application's filter lets through is shown
+
 * Sun Nov 29 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 6.32.0^202611292157git771487f-1
 - Recent Files tells what happened lately to files and folders (with ng-recent), under its own name in the location bar
 - Selecting a folder in the recent list does not leave the list
