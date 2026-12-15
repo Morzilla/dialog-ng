@@ -54,22 +54,24 @@ double click chooses it; a folder or an operation leads to its folder. The strip
 kinds of file, and only what the application's own filter lets through is shown. With the
 [ng-fsevents](https://github.com/Morzilla/ng-fsevents) service the list also has what programs changed anywhere
 in the home, and which program. KDE's own list comes back with `RecentLegacy=true`, and "Recent Locations" with
-`RecentLocations=true`, in the `[View]` group of `~/.config/dialog-ngrc`. A dialog that asks for a folder keeps
+`RecentLocations=true`, in the `[View]` group of `~/.config/dialog-ngrc`, or without editing the file from
+Dolphin NG's settings (NG → Recent Files), which the dialog follows. A dialog that asks for a folder keeps
 the plain list. The place is there also in the dialogs that allow only local files (the ones the desktop portal
 shows for Flatpak applications, browsers, Telegram): what it lists are local files, and each is given back as one.
 
 ![Recent Files in the Open window](screenshots/recent-files.png)
 
-The settings are shared by every application (`~/.config/dialog-ngrc`); Dolphin NG's settings page has the
-quick preview's too (NG → Previews → Open/Save window). `Glass=false` in its `[Sidebar]` group turns the glass
-off.
+The settings are shared by every application (`~/.config/dialog-ngrc`); Dolphin NG's settings page has them
+too (NG → Previews → Open/Save window): the quick preview, its delay and its size (`QuickPreview`, `QuickDelay`,
+`QuickSize` in the `[View]` group) and the glass sidebar (`Glass` in the `[Sidebar]` group: `Glass=false` turns
+the glass off, for the windows opened from then on).
 
 ## Dolphin NG
 
 Dialog NG is the file dialog of [Dolphin NG](https://github.com/Morzilla/dolphin-ng), a fork of KDE's file
 manager with cards, drawn rows, quick actions, work in progress shown on the files and a glass sidebar: the same
 look, so that picking a file in any application feels like Dolphin NG. Items pinned there come first here, and
-Dolphin NG's settings page sets this dialog's quick preview too.
+Dolphin NG's settings page sets this dialog's quick preview and glass sidebar too.
 
 ![Dolphin NG](https://raw.githubusercontent.com/Morzilla/dolphin-ng/ng/ng/screenshots/features/home-cards.png)
 
