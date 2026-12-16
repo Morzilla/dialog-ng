@@ -1253,17 +1253,13 @@ diff --git a/src/filewidgets/kdiroperatordetailview_p.h b/src/filewidgets/kdirop
 index d26ec19..a6d40b1 100644
 --- a/src/filewidgets/kdiroperatordetailview_p.h
 +++ b/src/filewidgets/kdiroperatordetailview_p.h
-@@ -8,10 +8,86 @@
+@@ -8,6 +8,82 @@
  #define KDIROPERATORDETAILVIEW_P_H
  
  #include <KDirOperator>
 +#include <QPersistentModelIndex>
 +#include <QPointer>
 +#include <QTimer>
- #include <QTreeView>
- 
- #include <kfile.h>
- 
 +// kio-ng (Dialog NG): Breeze NG's Aurora look, as Dolphin NG reads it: one veil for panels and one for buttons and
 +// fields (breezengrc [Common], the style's settings page), the accent for what is selected or switched on
 +#include <KConfig>
@@ -1337,9 +1333,9 @@ index d26ec19..a6d40b1 100644
 +}
 +}
 +
- class QAbstractItemModel;
+ #include <QTreeView>
  
- /*!
+ #include <kfile.h>
 @@ -32,6 +108,19 @@ public:
       */
      virtual bool setViewMode(KFile::FileView viewMode);

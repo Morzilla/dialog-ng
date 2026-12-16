@@ -2,14 +2,8 @@
 %global commit      533b93aefcd3035d07ead37d2cd47aae114f2c6c
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 %global snapdate    202611301343
-# built from the KIO release each Fedora ships: the patched library must match the installed one
-%if 0%{?fedora} >= 45
-%global kio         6.32.0
-%global kiosource   2
-%else
-%global kio         6.31.0
-%global kiosource   0
-%endif
+# built from the KIO release Fedora ships (44 and 45 have the same one): the patched library must match the installed one
+%global kio         6.33.0
 %global ngprefix    /opt/ng/dialog-ng
 
 Name:           dialog-ng
@@ -19,9 +13,8 @@ Summary:        KDE's file dialog with quick filters and Dolphin NG's look
 # the library is KIO's, patched: KIO's licences; the packaging is MIT
 License:        LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-2.0-only AND LGPL-2.1-only AND LGPL-3.0-only AND (LGPL-2.1-only OR LGPL-3.0-only) AND GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND MIT
 URL:            https://github.com/Morzilla/dialog-ng
-Source0:        https://download.kde.org/stable/frameworks/6.31/kio-6.31.0.tar.xz
+Source0:        https://download.kde.org/stable/frameworks/6.33/kio-%{kio}.tar.xz
 Source1:        https://raw.githubusercontent.com/Morzilla/dialog-ng/%{commit}/dialog-ng.patch
-Source2:        https://download.kde.org/stable/frameworks/6.32/kio-6.32.0.tar.xz
 
 BuildRequires:  cmake
 BuildRequires:  extra-cmake-modules >= %{kio}
@@ -82,7 +75,7 @@ KDE Frameworks the stock dialog comes back until this package is rebuilt.
 Log out and in once after installing.
 
 %prep
-%setup -q -T -b %{kiosource} -n kio-%{kio}
+%setup -q -n kio-%{kio}
 patch -p1 --no-backup-if-mismatch < %{SOURCE1}
 # the help worker is not needed for the dialog
 sed -i 's/^add_subdirectory( help )/# add_subdirectory( help )/' src/kioworkers/CMakeLists.txt

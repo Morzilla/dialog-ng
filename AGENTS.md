@@ -34,10 +34,10 @@ The code is not in this repository as files: it is a patch on KIO. The parts it 
 
 ## Working on it
 
-1. Clone KIO at the release tag of the system, e.g. `git clone --branch v6.32.0 https://invent.kde.org/frameworks/kio.git`.
+1. Clone KIO at the release tag of the system, e.g. `git clone --branch v6.33.0 https://invent.kde.org/frameworks/kio.git`.
 2. Apply the patch: `git apply dialog-ng.patch`. Build the one target: `cmake --build build --target KF6KIOFileWidgets`.
 3. Edit there, then regenerate the patch from the same base:
-   `git diff v6.32.0 -- src/filewidgets > /path/to/dialog-ng/dialog-ng.patch`.
+   `git diff v6.33.0 -- src/filewidgets > /path/to/dialog-ng/dialog-ng.patch`.
 4. The patch must apply to every KIO release the package is built for (see `packaging/dialog-ng.spec`): check with
    `patch -p1 --dry-run < dialog-ng.patch` on each.
 
