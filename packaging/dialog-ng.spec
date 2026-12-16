@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-%global commit      533b93aefcd3035d07ead37d2cd47aae114f2c6c
+%global commit      ca0dc37cddb39de6c5317695cad94d3c151e57ef
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
-%global snapdate    202611301343
+%global snapdate    202612161234
 # built from the KIO release Fedora ships (44 and 45 have the same one): the patched library must match the installed one
 %global kio         6.33.0
 %global ngprefix    /opt/ng/dialog-ng
@@ -108,6 +108,9 @@ EOT
 %config(noreplace) %{_sysconfdir}/xdg/plasma-workspace/env/dialog-ng.sh
 
 %changelog
+* Wed Dec 16 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 6.33.0^202612161234gitca0dc37-1
+- Built for KDE Frameworks 6.33, which Fedora 44 and 45 have now: with the last packages the stock dialog had come back
+
 * Mon Nov 30 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 6.32.0^202611301343git533b93a-1
 - Recent Files also in the dialogs that allow only local files (desktop portal)
 
