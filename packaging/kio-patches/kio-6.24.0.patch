@@ -4717,11 +4717,11 @@ diff --git a/src/filewidgets/ngcatalogue.h b/src/filewidgets/ngcatalogue.h
 new file mode 100644
 --- /dev/null
 +++ b/src/filewidgets/ngcatalogue.h
-@@ -0,0 +1,419 @@
+@@ -0,0 +1,425 @@
 +/*
 + * SPDX-FileCopyrightText: 2026 Morzilla
 + *
-+ * SPDX-License-Identifier: GPL-2.0-or-later
++ * SPDX-License-Identifier: LGPL-2.1-or-later
 + */
 +
 +// The catalogues of the NG texts. English and Italian are written in the code; this finds the other languages: gettext's
@@ -4833,8 +4833,9 @@ new file mode 100644
 +                break;
 +            }
 +        }
-+        auto plain = [](const QString &one) {
-+            return one.section(QLatin1Char('.'), 0, 0);
++        auto plain = [](const QString &one) { // (without the codeset: "sr_RS.UTF-8@latin" is "sr_RS@latin")
++            const qsizetype dot = one.indexOf(QLatin1Char('.')), at = one.indexOf(QLatin1Char('@'), dot);
++            return dot < 0 ? one : one.left(dot) + (at < 0 ? QString() : one.mid(at));
 +        };
 +        if (locale.isEmpty() || plain(locale) == QLatin1String("C") || plain(locale) == QLatin1String("POSIX")) {
 +            return {};
@@ -4948,7 +4949,8 @@ new file mode 100644
 +        QByteArray *field = nullptr;
 +        bool hasContext = false, fuzzy = false, any = false;
 +        auto finish = [&] {
-+            if (any && !fuzzy && !translation.isEmpty() && !translation.startsWith('\0')) {
++            // (the header counts also when marked: msgfmt takes it all the same)
++            if (any && (!fuzzy || (original.isEmpty() && !hasContext)) && !translation.isEmpty() && !translation.startsWith('\0')) {
 +                keep(hasContext ? context + '\004' + original : original, translation);
 +            }
 +            context.clear();
@@ -4964,6 +4966,10 @@ new file mode 100644
 +            if (line.isEmpty()) {
 +                finish();
 +                continue;
++            }
++            // (a new text also without an empty line before it: its comments, its context or its English come after a translation)
++            if (field == &translation && (line.startsWith('#') || line.startsWith("msgctxt") || line.startsWith("msgid"))) {
++                finish();
 +            }
 +            if (line.startsWith('#')) {
 +                fuzzy = fuzzy || (line.startsWith("#,") && line.contains("fuzzy"));
@@ -4993,7 +4999,7 @@ new file mode 100644
 +                    char c = line.at(i);
 +                    if (c == '\\' && i + 1 < close) {
 +                        c = line.at(++i);
-+                        c = c == 'n' ? '\n' : c == 't' ? '\t' : c;
++                        c = c == 'n' ? '\n' : c == 't' ? '\t' : c == 'r' ? '\r' : c;
 +                    }
 +                    *field += c;
 +                }
@@ -5516,9 +5522,9 @@ new file mode 100644
 +#, qt-format
 +msgid "looked for among the first %1 file"
 +msgid_plural "looked for among the first %1 files"
-+msgstr[0] "искали среди первого %1 файла"
-+msgstr[1] "искали среди первых %1 файлов"
-+msgstr[2] "искали среди первых %1 файлов"
++msgstr[0] "искали среди первых файлов: %1"
++msgstr[1] "искали среди первых файлов: %1"
++msgstr[2] "искали среди первых файлов: %1"
 +
 +#: ⁨standard input⁩:3646
 +#, qt-format

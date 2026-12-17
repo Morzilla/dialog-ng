@@ -74,5 +74,8 @@ for patch in PATCHES:
         lines += counted(piece)
     after = "\n".join(lines) + "\n"
     if after != before:
-        open(patch, "w", encoding="utf-8").write(after)
+        # (written beside it and put in its place whole: the patch may hold changes that are nowhere else yet)
+        with open(patch + ".new", "w", encoding="utf-8") as new:
+            new.write(after)
+        os.replace(patch + ".new", patch)
         print("brought up to date:", os.path.relpath(patch, os.path.join(here, "..")))
