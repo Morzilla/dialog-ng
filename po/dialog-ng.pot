@@ -1,0 +1,381 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the dialog-ng package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: dialog-ng\n"
+"Report-Msgid-Bugs-To: https://github.com/Morzilla/dialog-ng/issues\n"
+"POT-Creation-Date: 2026-12-17 14:52+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: ⁨standard input⁩:65
+msgid "today"
+msgstr ""
+
+#: ⁨standard input⁩:68
+msgid "yesterday"
+msgstr ""
+
+#: ⁨standard input⁩:71
+#, qt-format
+msgid "%1 day ago"
+msgid_plural "%1 days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ⁨standard input⁩:74
+#, qt-format
+msgid "%1 month ago"
+msgid_plural "%1 months ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ⁨standard input⁩:76
+#, qt-format
+msgid "%1 year ago"
+msgid_plural "%1 years ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ⁨standard input⁩:107 ⁨standard input⁩:2710
+msgid "Pinned"
+msgstr ""
+
+#: ⁨standard input⁩:110 ⁨standard input⁩:135 ⁨standard input⁩:138
+msgid "Folders"
+msgstr ""
+
+#: ⁨standard input⁩:118 ⁨standard input⁩:3392
+msgid "Today"
+msgstr ""
+
+#: ⁨standard input⁩:121 ⁨standard input⁩:3392
+msgid "Yesterday"
+msgstr ""
+
+#: ⁨standard input⁩:124
+msgid "This week"
+msgstr ""
+
+#: ⁨standard input⁩:127
+msgid "This month"
+msgstr ""
+
+#: ⁨standard input⁩:130
+msgid "This year"
+msgstr ""
+
+#: ⁨standard input⁩:132
+msgctxt "the group after this year"
+msgid "Earlier"
+msgstr ""
+
+#: ⁨standard input⁩:141
+msgid "Small (under 1 MiB)"
+msgstr ""
+
+#: ⁨standard input⁩:144
+msgid "Medium (1 to 100 MiB)"
+msgstr ""
+
+#: ⁨standard input⁩:146
+msgid "Large (over 100 MiB)"
+msgstr ""
+
+#: ⁨standard input⁩:379
+msgid "item"
+msgid_plural "items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ⁨standard input⁩:813
+#, qt-format
+msgid "%1 item"
+msgid_plural "%1 items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ⁨standard input⁩:813 ⁨standard input⁩:815
+msgid "Folder"
+msgstr ""
+
+#: ⁨standard input⁩:833
+#, qt-format
+msgid "Created %1"
+msgstr ""
+
+#: ⁨standard input⁩:833
+#, qt-format
+msgid "Modified %1"
+msgstr ""
+
+#: ⁨standard input⁩:1826
+#, qt-format
+msgid "%1 free"
+msgstr ""
+
+#: ⁨standard input⁩:2099
+msgid "Code and data"
+msgstr ""
+
+#: ⁨standard input⁩:2110 ⁨standard input⁩:2758
+msgid "Filters"
+msgstr ""
+
+#: ⁨standard input⁩:2279
+msgid "Sort by Date Created"
+msgstr ""
+
+#: ⁨standard input⁩:2280
+msgid "Sort by Date Modified"
+msgstr ""
+
+#: ⁨standard input⁩:2309 ⁨standard input⁩:2438
+msgid "Rows"
+msgstr ""
+
+#: ⁨standard input⁩:2310 ⁨standard input⁩:2435
+msgid "Compact rows"
+msgstr ""
+
+#: ⁨standard input⁩:2311
+msgid "Details (columns)"
+msgstr ""
+
+#: ⁨standard input⁩:2312 ⁨standard input⁩:2437
+msgid "Icons"
+msgstr ""
+
+#: ⁨standard input⁩:2325
+msgid "Quick Preview on Hover"
+msgstr ""
+
+#: ⁨standard input⁩:2374
+msgid "None"
+msgstr ""
+
+#: ⁨standard input⁩:2375
+msgid "By date"
+msgstr ""
+
+#: ⁨standard input⁩:2376
+msgid "By type"
+msgstr ""
+
+#: ⁨standard input⁩:2377
+msgid "By name"
+msgstr ""
+
+#: ⁨standard input⁩:2378
+msgid "By size"
+msgstr ""
+
+#: ⁨standard input⁩:2392
+msgid "(in the rows views)"
+msgstr ""
+
+#: ⁨standard input⁩:2416
+msgctxt "sorted by the date"
+msgid "Created"
+msgstr ""
+
+#: ⁨standard input⁩:2416
+msgctxt "sorted by the date"
+msgid "Modified"
+msgstr ""
+
+#: ⁨standard input⁩:2419
+msgid "Size"
+msgstr ""
+
+#: ⁨standard input⁩:2422
+msgid "Type"
+msgstr ""
+
+#: ⁨standard input⁩:2425
+msgid "Name"
+msgstr ""
+
+#: ⁨standard input⁩:2432
+#, qt-format
+msgid "Sort: %1"
+msgstr ""
+
+#: ⁨standard input⁩:2436
+msgid "Details"
+msgstr ""
+
+#: ⁨standard input⁩:2440
+#, qt-format
+msgid "View: %1"
+msgstr ""
+
+#: ⁨standard input⁩:2444
+#, qt-format
+msgid "Filters: %1"
+msgstr ""
+
+#: ⁨standard input⁩:2447
+#, qt-format
+msgid "Groups: %1"
+msgstr ""
+
+#: ⁨standard input⁩:2448
+msgctxt "no groups"
+msgid "none"
+msgstr ""
+
+#: ⁨standard input⁩:2516
+msgctxt "files that were"
+msgid "Created"
+msgstr ""
+
+#: ⁨standard input⁩:2516
+msgctxt "files that were"
+msgid "Modified"
+msgstr ""
+
+#: ⁨standard input⁩:2516
+msgctxt "files that were"
+msgid "Opened"
+msgstr ""
+
+#: ⁨standard input⁩:2526
+msgid "By me"
+msgstr ""
+
+#: ⁨standard input⁩:2529
+msgid "By others"
+msgstr ""
+
+#: ⁨standard input⁩:2547 ⁨standard input⁩:2792
+msgid "All"
+msgstr ""
+
+#: ⁨standard input⁩:3528
+msgid "DIR"
+msgstr ""
+
+#: ⁨standard input⁩:3551
+msgid "file"
+msgid_plural "files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ⁨standard input⁩:3589
+#, qt-format
+msgid "New files in %1"
+msgstr ""
+
+#: ⁨standard input⁩:3589
+#, qt-format
+msgid "Files added to %1"
+msgstr ""
+
+#: ⁨standard input⁩:3589
+#, qt-format
+msgid "Files modified in %1"
+msgstr ""
+
+#: ⁨standard input⁩:3592
+msgid "automatic"
+msgstr ""
+
+#: ⁨standard input⁩:3594
+#, qt-format
+msgid "with %1"
+msgstr ""
+
+#: ⁨standard input⁩:3626
+msgid "Reading…"
+msgstr ""
+
+#: ⁨standard input⁩:3628
+#, qt-format
+msgid "and %1 more of this kind"
+msgid_plural "and %1 more of this kind"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ⁨standard input⁩:3629
+#, qt-format
+msgid "and %1 more file"
+msgid_plural "and %1 more files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ⁨standard input⁩:3632
+#, qt-format
+msgid "looked for among the first %1 file"
+msgid_plural "looked for among the first %1 files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ⁨standard input⁩:3646
+#, qt-format
+msgid "Show the first %1"
+msgstr ""
+
+#: ⁨standard input⁩:3646
+msgid "Show all"
+msgstr ""
+
+#: ⁨standard input⁩:3648 ⁨standard input⁩:3996
+msgid "Open the folder"
+msgstr ""
+
+#: ⁨standard input⁩:3649
+msgid "Hide this operation"
+msgstr ""
+
+#: ⁨standard input⁩:3650 ⁨standard input⁩:4009
+msgid "Always leave this folder out"
+msgstr ""
+
+#: ⁨standard input⁩:3681
+msgid "Reading what happened lately…"
+msgstr ""
+
+#: ⁨standard input⁩:3682
+msgid "Nothing happened lately"
+msgstr ""
+
+#: ⁨standard input⁩:3683
+msgid "Nothing of this kind lately"
+msgstr ""
+
+#: ⁨standard input⁩:3708
+#, qt-format
+msgid "Only what is in %1"
+msgstr ""
+
+#: ⁨standard input⁩:3709
+msgid "Show everything"
+msgstr ""
+
+#: ⁨standard input⁩:3992
+msgid "Open"
+msgstr ""
+
+#: ⁨standard input⁩:3996
+msgid "Open the folder it is in"
+msgstr ""
+
+#: ⁨standard input⁩:4000
+msgid "Copy the path"
+msgstr ""
+
+#: ⁨standard input⁩:4017
+#, qt-format
+msgid "Always leave this type of file out (*.%1)"
+msgstr ""

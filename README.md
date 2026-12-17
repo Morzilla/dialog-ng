@@ -112,6 +112,6 @@ Try it first in a single app: `./dialog-ng run kwrite`. Back to the stock dialog
 
 ## Licence
 
-`dialog-ng.patch` changes KIO and is under KIO's licence, LGPL-2.0-or-later (the drawings of the kinds of file
+`dialog-ng.patch` changes KIO and is under KIO's licence, LGPL-2.0-or-later; the reader of the translations (`ngcatalogue.h`) is LGPL-2.1-or-later (the drawings of the kinds of file
 come from Dolphin NG, by the same author, and are offered here under the same licence as the rest of the patch). The `dialog-ng` script is MIT.
 Made by Morzilla with Claude (Anthropic), on top of KDE software.
