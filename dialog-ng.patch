@@ -10,12 +10,17 @@ index 00c5fca..c39fced 100644
    kdiroperatoriconview.cpp
    kdirsortfilterproxymodel.cpp #used in combination with kdirmodel.cpp
    kencodingfiledialog.cpp
-@@ -114,6 +115,7 @@ target_link_libraries(KF6KIOFileWidgets
+@@ -114,6 +115,12 @@ target_link_libraries(KF6KIOFileWidgets
      KF6::ConfigGui
      KF6::BookmarksWidgets
      KF6::ColorScheme
 +    KF6::WindowSystem # kio-ng: the blur behind the glass sidebar
  )
++# Dialog NG: the languages of its own texts, in the library (English and Italian are in the code)
++file(GLOB _ng_languages CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/ng-po/*.po)
++if(_ng_languages)
++    qt_add_resources(KF6KIOFileWidgets "dialog_ng_po" PREFIX "/dialog-ng-po" BASE ${CMAKE_CURRENT_SOURCE_DIR}/ng-po FILES ${_ng_languages})
++endif()
  
  set(_deprecated_public_header)
 diff --git a/src/filewidgets/kdiroperator.cpp b/src/filewidgets/kdiroperator.cpp
@@ -84,10 +89,11 @@ diff --git a/src/filewidgets/kdiroperatordetailview.cpp b/src/filewidgets/kdirop
 index a927bc9..8d01194 100644
 --- a/src/filewidgets/kdiroperatordetailview.cpp
 +++ b/src/filewidgets/kdiroperatordetailview.cpp
-@@ -6,6 +6,27 @@
+@@ -6,6 +6,28 @@
  
  #include "kdiroperatordetailview_p.h"
  #include "kfileitemselectionemblem.h"
++#include "ngtext_p.h"
 +#include <KIO/Global>
 +#include <KLocalizedString>
 +#include <QDateTime>
@@ -112,7 +118,7 @@ index a927bc9..8d01194 100644
  
  #include <kdirlister.h>
  #include <kdirmodel.h>
-@@ -93,8 +114,8 @@ bool KDirOperatorDetailView::event(QEvent *event)
+@@ -93,8 +115,8 @@ bool KDirOperatorDetailView::event(QEvent *event)
          headerView->setStretchLastSection(false);
          headerView->setSectionsMovable(false);
  
@@ -123,7 +129,7 @@ index a927bc9..8d01194 100644
          hideColumn(KDirModel::Type);
          hideColumn(KDirModel::Permissions);
          hideColumn(KDirModel::Owner);
-@@ -120,7 +141,7 @@ void KDirOperatorDetailView::mousePressEvent(QMouseEvent *event)
+@@ -120,7 +142,7 @@ void KDirOperatorDetailView::mousePressEvent(QMouseEvent *event)
  {
      const QModelIndex index = indexAt(event->pos());
      // When selection emblem is clicked, select it and don't do anything else
@@ -132,7 +138,7 @@ index a927bc9..8d01194 100644
      if (m_isEmblemClicked) {
          return;
      }
-@@ -158,4 +179,1116 @@ void KDirOperatorDetailView::currentChanged(const QModelIndex &current, const QM
+@@ -158,4 +180,1107 @@ void KDirOperatorDetailView::currentChanged(const QModelIndex &current, const QM
      QTreeView::currentChanged(current, previous);
  }
  
@@ -140,18 +146,9 @@ index a927bc9..8d01194 100644
 +// kio-ng: the rows of Dialog NG
 +namespace
 +{
-+bool ngItalian()
-+{
-+    return KLocalizedString::languages().value(0).startsWith(QLatin1String("it"));
-+}
-+QString ngTr(const char *english, const char *italian)
-+{
-+    return QString::fromUtf8(ngItalian() ? italian : english);
-+}
 +QString ngPlural(int n, const char *oneEn, const char *manyEn, const char *oneIt, const char *manyIt)
 +{
-+    const bool it = ngItalian();
-+    return QString::fromUtf8(n == 1 ? (it ? oneIt : oneEn) : (it ? manyIt : manyEn)).arg(n);
++    return ngTrn(n, oneEn, manyEn, oneIt, manyIt).arg(n);
 +}
 +
 +// how long ago, the way Dolphin NG says it
@@ -230,7 +227,7 @@ index a927bc9..8d01194 100644
 +        if (when.date().year() == QDate::currentDate().year()) {
 +            return ngTr("This year", "Quest'anno");
 +        }
-+        return ngTr("Earlier", "Prima");
++        return ngTrc("the group after this year", "Earlier", "Prima");
 +    }
 +    case QDir::Type:
 +        return item.isDir() ? ngTr("Folders", "Cartelle") : item.mimeComment();
@@ -477,7 +474,7 @@ index a927bc9..8d01194 100644
 +                painter->setFont(numberFont);
 +                painter->setPen(ink);
 +                painter->drawText(QPointF(text.left(), baseline), number);
-+                const QString word = count == 1 ? ngTr("item", "elemento") : ngTr("items", "elementi");
++                const QString word = ngTrn(count, "item", "items", "elemento", "elementi");
 +                const qreal wordLeft = text.left() + numberFm.horizontalAdvance(number) + wordFm.height() * 0.3;
 +                if (wordLeft + wordFm.horizontalAdvance(word) <= text.right()) {
 +                    painter->setFont(wordFont);
@@ -931,7 +928,7 @@ index a927bc9..8d01194 100644
 +        const QString ago = eventTime.isValid() && eventTime.date() == QDate::currentDate()
 +            ? QLocale().toString(eventTime.time(), QLocale::ShortFormat)
 +            : ngAgo(item.time(!happened.isEmpty() ? KFileItem::AccessTime : created ? KFileItem::CreationTime : KFileItem::ModificationTime), compact);
-+        const QString changed = !happened.isEmpty() ? QString() : created ? ngTr("Created ", "Creato ") : ngTr("Modified ", "Modificato ");
++        const QString changed = !happened.isEmpty() ? QString() : created ? ngTr("Created %1", "Creato %1").arg(QString()) : ngTr("Modified %1", "Modificato %1").arg(QString());
 +        QFont agoBold = smallFont;
 +        agoBold.setWeight(QFont::DemiBold);
 +        const QFontMetricsF agoBoldFm(agoBold);
@@ -1680,11 +1677,12 @@ index 86abbf2..358aaaf 100644
  #include <KSharedConfig>
  #include <KShell>
  #include <KStandardActions>
-@@ -64,6 +65,16 @@
+@@ -64,6 +65,17 @@
  #include <QLayout>
  #include <QLineEdit>
  #include <QLoggingCategory>
 +#include "kdirsortfilterproxymodel.h"
++#include "ngtext_p.h"
 +#include <QActionGroup>
 +#include <QMouseEvent>
 +#include <QStorageInfo>
@@ -1697,7 +1695,7 @@ index 86abbf2..358aaaf 100644
  #include <QMenu>
  #include <QMimeDatabase>
  #include <QPushButton>
-@@ -72,6 +83,8 @@
+@@ -72,6 +84,8 @@
  #include <QStandardPaths>
  #include <QTimer>
  #include <QToolBar>
@@ -1706,7 +1704,7 @@ index 86abbf2..358aaaf 100644
  
  #include <algorithm>
  #include <array>
-@@ -80,6 +93,440 @@
+@@ -80,6 +94,440 @@
  Q_DECLARE_LOGGING_CATEGORY(KIO_KFILEWIDGETS_FW)
  Q_LOGGING_CATEGORY(KIO_KFILEWIDGETS_FW, "kf.kio.kfilewidgets.kfilewidget", QtInfoMsg)
  
@@ -2103,7 +2101,7 @@ index 86abbf2..358aaaf 100644
 +        painter.setPen(palette().color(QPalette::WindowText));
 +        const QRectF text = box.adjusted(10, 6, -10, -18);
 +        const QString total = KIO::convertSize(storage.bytesTotal());
-+        const QString free = i18nc("@info:status Free disk space", "%1 free", KIO::convertSize(storage.bytesAvailable()));
++        const QString free = ngTr("%1 free", "%1 liberi").arg(KIO::convertSize(storage.bytesAvailable()));
 +        const QFontMetrics fm(small);
 +        const bool both = fm.horizontalAdvance(total) + fm.horizontalAdvance(free) + 12 <= text.width();
 +        if (both) {
@@ -2147,7 +2145,7 @@ index 86abbf2..358aaaf 100644
  class KFileWidgetPrivate
  {
  public:
-@@ -224,6 +671,46 @@ public:
+@@ -224,6 +672,46 @@ public:
      QWidget *m_opsWidget = nullptr;
      QVBoxLayout *m_opsWidgetLayout = nullptr;
  
@@ -2194,7 +2192,7 @@ index 86abbf2..358aaaf 100644
      QLabel *m_filterLabel = nullptr;
      KUrlNavigator *m_urlNavigator = nullptr;
      KMessageWidget *m_messageWidget = nullptr;
-@@ -358,6 +845,18 @@ KFileWidget::KFileWidget(const QUrl &_startDir, QWidget *parent)
+@@ -358,6 +846,18 @@ KFileWidget::KFileWidget(const QUrl &_startDir, QWidget *parent)
      : QWidget(parent)
      , d(new KFileWidgetPrivate(this))
  {
@@ -2213,7 +2211,7 @@ index 86abbf2..358aaaf 100644
      QUrl startDir(_startDir);
      // qDebug() << "startDir" << startDir;
      QString filename;
-@@ -995,7 +1494,16 @@ void KFileWidgetPrivate::multiSelectionChanged()
+@@ -995,7 +1495,16 @@ void KFileWidgetPrivate::multiSelectionChanged()
  
      // Allow single folder selection, so user can click "Open" to open it
      if (list.length() == 1 && list.first().isDir()) {
@@ -2231,7 +2229,7 @@ index 86abbf2..358aaaf 100644
          return;
      }
      // Remove any selected folders from the locations
-@@ -1087,10 +1595,8 @@ void KFileWidgetPrivate::initDirOpWidgets()
+@@ -1087,10 +1596,8 @@ void KFileWidgetPrivate::initDirOpWidgets()
      const auto navWidget = new QWidget(m_opsWidget);
      const auto navLayout = new QHBoxLayout(navWidget);
      navLayout->addWidget(m_urlNavigator);
@@ -2244,7 +2242,7 @@ index 86abbf2..358aaaf 100644
  
      m_messageWidget = new KMessageWidget(q);
      m_messageWidget->setMessageType(KMessageWidget::Error);
-@@ -1146,10 +1652,37 @@ void KFileWidgetPrivate::initDirOpWidgets()
+@@ -1146,10 +1653,37 @@ void KFileWidgetPrivate::initDirOpWidgets()
      initToolbar();
  
      m_opsWidgetLayout->addWidget(m_toolbar);
@@ -2283,7 +2281,7 @@ index 86abbf2..358aaaf 100644
      m_opsWidgetLayout->addWidget(bottomSparator);
  }
  
-@@ -1277,32 +1810,72 @@ void KFileWidgetPrivate::initToolbar()
+@@ -1277,32 +1811,72 @@ void KFileWidgetPrivate::initToolbar()
      });
      m_bookmarkButton->setMenu(m_bookmarkHandler->menu());
  
@@ -2376,7 +2374,7 @@ index 86abbf2..358aaaf 100644
  
      m_toolbar->setToolButtonStyle(Qt::ToolButtonIconOnly);
      m_toolbar->setMovable(false);
-@@ -1484,11 +2057,58 @@ void KFileWidgetPrivate::initPlacesPanel()
+@@ -1484,11 +2058,58 @@ void KFileWidgetPrivate::initPlacesPanel()
      m_placesDock->setTitleBarWidget(new KDEPrivate::KFileWidgetDockTitleBar(m_placesDock));
  
      m_placesView = new KFilePlacesView(m_placesDock);
@@ -2435,7 +2433,7 @@ index 86abbf2..358aaaf 100644
          enterUrl(url);
      });
  
-@@ -1503,11 +2123,12 @@ void KFileWidgetPrivate::initPlacesPanel()
+@@ -1503,11 +2124,12 @@ void KFileWidgetPrivate::initPlacesPanel()
      // TODO: KDE5 ### REMOVE THIS when KDirOperator's initial URL (in the c'tor) is gone.
      m_placesView->setUrl(m_url);
  
@@ -2450,7 +2448,7 @@ index 86abbf2..358aaaf 100644
  
      // Needed for when the dialog is shown with the places panel initially hidden
      setPlacesViewSplitterSizes();
-@@ -1614,6 +2235,756 @@ void KFileWidgetPrivate::initGUI()
+@@ -1614,6 +2236,755 @@ void KFileWidgetPrivate::initGUI()
      updateTabOrder();
  }
  
@@ -2467,15 +2465,14 @@ index 86abbf2..358aaaf 100644
 +};
 +QString ngLabel(const char *domain, const char *context, const char *english, const char *italian)
 +{
-+    const bool it = KLocalizedString::languages().value(0).startsWith(QLatin1String("it"));
 +    if (domain) {
 +        // KDE's own words where they exist: kfilemetadata names the file categories, KIO has "All Files"
 +        const QString t = context ? i18ndc(domain, context, english) : i18nd(domain, english);
-+        if (t != QLatin1String(english) || !it) {
++        if (t != QLatin1String(english)) {
 +            return t;
 +        }
 +    }
-+    return QString::fromUtf8(it ? italian : english);
++    return ngTr(english, italian);
 +}
 +const NgFilterKind ngFilterKinds[] = {
 +    {"kio6", nullptr, "All Files", "Tutti i file", "view-grid", ""},
@@ -2485,7 +2482,7 @@ index 86abbf2..358aaaf 100644
 +    {"kfilemetadata6", "@label", "Archive", "Archivio", "application-zip", "*.zip *.tar *.gz *.tgz *.bz2 *.xz *.zst *.7z *.rar *.iso"},
 +    {"kfilemetadata6", "@label", "Audio", "Audio", "audio-x-generic", "*.mp3 *.flac *.ogg *.opus *.wav *.m4a *.aac"},
 +    {"kfilemetadata6", "@label", "Video", "Video", "video-x-generic", "*.mp4 *.mkv *.webm *.mov *.avi *.m4v"},
-+    {nullptr, nullptr, "Code and data", "Codice e dati", "application-json", "*.json *.xml *.yaml *.yml *.toml *.ini *.conf *.sh *.py *.js *.ts *.c *.cpp *.h *.hpp *.rs *.go *.java *.html *.css *.sql *.qml *.cmake"},
++    {nullptr, nullptr, NG_TEXT("Code and data"), "Codice e dati", "application-json", "*.json *.xml *.yaml *.yml *.toml *.ini *.conf *.sh *.py *.js *.ts *.c *.cpp *.h *.hpp *.rs *.go *.java *.html *.css *.sql *.qml *.cmake"},
 +};
 +const int ngFilterCount = sizeof(ngFilterKinds) / sizeof(ngFilterKinds[0]);
 +}
@@ -2496,7 +2493,7 @@ index 86abbf2..358aaaf 100644
 +    QBoxLayout *layout = vertical ? static_cast<QBoxLayout *>(new QVBoxLayout(box)) : static_cast<QBoxLayout *>(new QHBoxLayout(box));
 +    layout->setContentsMargins(vertical ? 8 : 6, vertical ? 10 : 6, 8, vertical ? 10 : 6);
 +    layout->setSpacing(4);
-+    auto *title = new QLabel(ngLabel(nullptr, nullptr, "Filters", "Filtri"), box);
++    auto *title = new QLabel(ngTr("Filters", "Filtri"), box);
 +    title->setEnabled(false);
 +    QFont titleFont = title->font();
 +    titleFont.setBold(vertical);
@@ -2665,8 +2662,8 @@ index 86abbf2..358aaaf 100644
 +        const bool byDate = (m_ops->sorting() & QDir::SortByMask) == QDir::Time;
 +        const bool created = m_ops->property("_ng_created").toBool();
 +        for (const bool which : {false, true}) {
-+            QAction *action = menu->addAction(which ? ngLabel(nullptr, nullptr, "Sort by Date Created", "Ordina per data di creazione")
-+                                                    : ngLabel(nullptr, nullptr, "Sort by Date Modified", "Ordina per data di modifica"));
++            QAction *action = menu->addAction(which ? ngTr("Sort by Date Created", "Ordina per data di creazione")
++                                                    : ngTr("Sort by Date Modified", "Ordina per data di modifica"));
 +            action->setCheckable(true);
 +            action->setChecked(byDate && created == which);
 +            QObject::connect(action, &QAction::triggered, q, [this, which] {
@@ -2695,10 +2692,10 @@ index 86abbf2..358aaaf 100644
 +        QMenu *menu = m_ngViewButton->menu();
 +        menu->clear();
 +        auto *group = new QActionGroup(menu);
-+        const std::pair<QString, QString> modes[] = {{QStringLiteral("rows"), ngLabel(nullptr, nullptr, "Rows", "Righe")},
-+                                                     {QStringLiteral("compact"), ngLabel(nullptr, nullptr, "Compact rows", "Righe compatte")},
-+                                                     {QStringLiteral("details"), ngLabel(nullptr, nullptr, "Details (columns)", "Dettagli (colonne)")},
-+                                                     {QStringLiteral("icons"), ngLabel(nullptr, nullptr, "Icons", "Icone")}};
++        const std::pair<QString, QString> modes[] = {{QStringLiteral("rows"), ngTr("Rows", "Righe")},
++                                                     {QStringLiteral("compact"), ngTr("Compact rows", "Righe compatte")},
++                                                     {QStringLiteral("details"), ngTr("Details (columns)", "Dettagli (colonne)")},
++                                                     {QStringLiteral("icons"), ngTr("Icons", "Icone")}};
 +        for (const auto &[mode, label] : modes) {
 +            QAction *action = menu->addAction(label);
 +            action->setCheckable(true);
@@ -2711,7 +2708,7 @@ index 86abbf2..358aaaf 100644
 +        menu->addSeparator();
 +        menu->addAction(m_ops->action(KDirOperator::ShowPreview));
 +        // the large picture when the pointer rests on a file: a setting of the dialog's own (Dolphin NG has its own)
-+        QAction *quick = menu->addAction(ngLabel(nullptr, nullptr, "Quick Preview on Hover", "Anteprima al passaggio del mouse"));
++        QAction *quick = menu->addAction(ngTr("Quick Preview on Hover", "Anteprima al passaggio del mouse"));
 +        quick->setCheckable(true);
 +        quick->setChecked(m_ops->property("_ng_quick").toBool());
 +        QObject::connect(quick, &QAction::toggled, q, [this](bool on) {
@@ -2760,13 +2757,13 @@ index 86abbf2..358aaaf 100644
 +            const char *en;
 +            const char *it;
 +            bool checked;
-+        } entries[] = {{0, "None", "Nessuno", !on},
-+                       {1, "By date", "Per data", on && by == QDir::Time},
-+                       {2, "By type", "Per tipo", on && by == QDir::Type},
-+                       {3, "By name", "Per nome", on && by == QDir::Name},
-+                       {4, "By size", "Per dimensione", on && by == QDir::Size}};
++        } entries[] = {{0, NG_TEXT("None"), "Nessuno", !on},
++                       {1, NG_TEXT("By date"), "Per data", on && by == QDir::Time},
++                       {2, NG_TEXT("By type"), "Per tipo", on && by == QDir::Type},
++                       {3, NG_TEXT("By name"), "Per nome", on && by == QDir::Name},
++                       {4, NG_TEXT("By size"), "Per dimensione", on && by == QDir::Size}};
 +        for (const auto &entry : entries) {
-+            QAction *action = menu->addAction(ngLabel(nullptr, nullptr, entry.en, entry.it));
++            QAction *action = menu->addAction(ngTr(entry.en, entry.it));
 +            action->setCheckable(true);
 +            action->setChecked(entry.checked);
 +            group->addAction(action);
@@ -2778,7 +2775,7 @@ index 86abbf2..358aaaf 100644
 +        if (m_ngView != QLatin1String("rows") && m_ngView != QLatin1String("compact")) {
 +            menu->setEnabled(true);
 +            menu->addSeparator();
-+            menu->addAction(ngLabel(nullptr, nullptr, "(in the rows views)", "(nelle viste a righe)"))->setEnabled(false);
++            menu->addAction(ngTr("(in the rows views)", "(nelle viste a righe)"))->setEnabled(false);
 +        }
 +    });
 +
@@ -2802,39 +2799,39 @@ index 86abbf2..358aaaf 100644
 +    QString by;
 +    switch (sorting & QDir::SortByMask) {
 +    case QDir::Time:
-+        by = m_ops->property("_ng_created").toBool() ? ngLabel(nullptr, nullptr, "Created", "Creazione") : ngLabel(nullptr, nullptr, "Modified", "Modifica");
++        by = m_ops->property("_ng_created").toBool() ? ngTrc("sorted by the date", "Created", "Creazione") : ngTrc("sorted by the date", "Modified", "Modifica");
 +        break;
 +    case QDir::Size:
-+        by = ngLabel(nullptr, nullptr, "Size", "Dimensione");
++        by = ngTr("Size", "Dimensione");
 +        break;
 +    case QDir::Type:
-+        by = ngLabel(nullptr, nullptr, "Type", "Tipo");
++        by = ngTr("Type", "Tipo");
 +        break;
 +    default:
-+        by = ngLabel(nullptr, nullptr, "Name", "Nome");
++        by = ngTr("Name", "Nome");
 +    }
 +    // the list of what happened lately has one order, the latest first, whatever is chosen for folders: no sort button
 +    // there (it read "Name" over a list that was not by name, and the order is what the list is for)
 +    const bool recent = m_ops->url().scheme() == QLatin1String("ngrecent");
 +    m_ngSortButton->setVisible(!recent);
 +    m_ngSortButton->setText(by);
-+    m_ngSortButton->setToolTip(ngLabel(nullptr, nullptr, "Sort: %1", "Ordina: %1").arg(by));
++    m_ngSortButton->setToolTip(ngTr("Sort: %1", "Ordina: %1").arg(by));
 +    m_ngSortButton->setIcon(QIcon::fromTheme((recent || (sorting & QDir::Reversed)) ? QStringLiteral("view-sort-descending") : QStringLiteral("view-sort-ascending")));
 +
-+    const QString view = m_ngView == QLatin1String("compact") ? ngLabel(nullptr, nullptr, "Compact rows", "Righe compatte")
-+        : m_ngView == QLatin1String("details")                ? ngLabel(nullptr, nullptr, "Details", "Dettagli")
-+        : m_ngView == QLatin1String("icons")                  ? ngLabel(nullptr, nullptr, "Icons", "Icone")
-+                                                              : ngLabel(nullptr, nullptr, "Rows", "Righe");
++    const QString view = m_ngView == QLatin1String("compact") ? ngTr("Compact rows", "Righe compatte")
++        : m_ngView == QLatin1String("details")                ? ngTr("Details", "Dettagli")
++        : m_ngView == QLatin1String("icons")                  ? ngTr("Icons", "Icone")
++                                                              : ngTr("Rows", "Righe");
 +    m_ngViewButton->setText(view);
-+    m_ngViewButton->setToolTip(ngLabel(nullptr, nullptr, "View: %1", "Vista: %1").arg(view));
++    m_ngViewButton->setToolTip(ngTr("View: %1", "Vista: %1").arg(view));
 +    m_ngViewButton->setIcon(QIcon::fromTheme(m_ngView == QLatin1String("icons") ? QStringLiteral("view-list-icons") : QStringLiteral("view-list-details")));
 +
 +    const auto &kind = ngFilterKinds[qBound(0, m_ngFilter, ngFilterCount - 1)];
-+    m_ngFiltersButton->setText(ngLabel(nullptr, nullptr, "Filters: %1", "Filtri: %1").arg(ngLabel(kind.domain, kind.context, kind.label, kind.labelIt)));
++    m_ngFiltersButton->setText(ngTr("Filters: %1", "Filtri: %1").arg(ngLabel(kind.domain, kind.context, kind.label, kind.labelIt)));
 +
 +    const bool rows = m_ngView == QLatin1String("rows") || m_ngView == QLatin1String("compact");
-+    m_ngGroupsButton->setText(ngLabel(nullptr, nullptr, "Groups: %1", "Gruppi: %1")
-+                                  .arg(m_ops->property("_ng_groups").toBool() && rows ? by : ngLabel(nullptr, nullptr, "none", "nessuno")));
++    m_ngGroupsButton->setText(ngTr("Groups: %1", "Gruppi: %1")
++                                  .arg(m_ops->property("_ng_groups").toBool() && rows ? by : ngTrc("no groups", "none", "nessuno")));
 +    m_ngGroupsButton->setToolTip(m_ngGroupsButton->text());
 +}
 +
@@ -2902,7 +2899,7 @@ index 86abbf2..358aaaf 100644
 +            const struct {
 +                int bit;
 +                QString label;
-+            } happened[] = {{1, ngLabel(nullptr, nullptr, "Created", "Creati")}, {2, ngLabel(nullptr, nullptr, "Modified", "Modificati")}, {4, ngLabel(nullptr, nullptr, "Opened", "Aperti")}};
++            } happened[] = {{1, ngTrc("files that were", "Created", "Creati")}, {2, ngTrc("files that were", "Modified", "Modificati")}, {4, ngTrc("files that were", "Opened", "Aperti")}};
 +            for (const auto &one : happened) {
 +                const int bit = one.bit;
 +                word(one.label, m_ngRecentEvents & bit, [this, bit] {
@@ -2912,10 +2909,10 @@ index 86abbf2..358aaaf 100644
 +            auto *gap = new QWidget(m_ngRecentWords);
 +            gap->setFixedWidth(8);
 +            words->addWidget(gap);
-+            word(ngLabel(nullptr, nullptr, "By me", "Da me"), m_ngRecentWho & 1, [this] {
++            word(ngTr("By me", "Da me"), m_ngRecentWho & 1, [this] {
 +                m_ngRecentWho = (m_ngRecentWho ^ 1) == 0 ? 2 : (m_ngRecentWho ^ 1);
 +            });
-+            word(ngLabel(nullptr, nullptr, "By others", "Da altri"), m_ngRecentWho & 2, [this] {
++            word(ngTr("By others", "Da altri"), m_ngRecentWho & 2, [this] {
 +                m_ngRecentWho = (m_ngRecentWho ^ 2) == 0 ? 1 : (m_ngRecentWho ^ 2);
 +            });
 +            auto *gapAfter = new QWidget(m_ngRecentWords);
@@ -2933,7 +2930,7 @@ index 86abbf2..358aaaf 100644
 +        if (kind != 0 && count == 0 && kind != m_ngFilter) {
 +            continue;
 +        }
-+        const QString label = kind == 0 ? ngLabel(nullptr, nullptr, "All", "Tutti")
++        const QString label = kind == 0 ? ngTr("All", "Tutti")
 +                                        : ngLabel(ngFilterKinds[kind].domain, ngFilterKinds[kind].context, ngFilterKinds[kind].label, ngFilterKinds[kind].labelIt);
 +        // "All" without an icon; every kind with its own, in its colour, as in the sidebar
 +        auto *chip = new NgChip(kind == 0 ? QIcon() : QIcon::fromTheme(QString::fromLatin1(ngFilterKinds[kind].icon)), label, count, m_ngChips);
@@ -3096,7 +3093,7 @@ index 86abbf2..358aaaf 100644
 +        }
 +        if (!folders.isEmpty() || !files.isEmpty()) {
 +            layout->addSpacing(4);
-+            layout->addWidget(new NgPill(ngLabel(nullptr, nullptr, "Pinned", "Fissati"), m_ngCard));
++            layout->addWidget(new NgPill(ngTr("Pinned", "Fissati"), m_ngCard));
 +            QMimeDatabase db;
 +            // two pinned items with the same name: the folder each is in, in brackets (and the folders above it while
 +            // those are the same too)
@@ -3144,7 +3141,7 @@ index 86abbf2..358aaaf 100644
 +
 +    // the filters: the kinds in the folder, with how many
 +    layout->addSpacing(4);
-+    layout->addWidget(new NgPill(ngLabel(nullptr, nullptr, "Filters", "Filtri"), m_ngCard));
++    layout->addWidget(new NgPill(ngTr("Filters", "Filtri"), m_ngCard));
 +    m_ngSideFilters = new QWidget(m_ngCard);
 +    auto *filters = new QVBoxLayout(m_ngSideFilters);
 +    filters->setContentsMargins(0, 0, 0, 0);
@@ -3178,7 +3175,7 @@ index 86abbf2..358aaaf 100644
 +        if (kind != 0 && count == 0 && kind != m_ngFilter) {
 +            continue;
 +        }
-+        const QString label = kind == 0 ? ngLabel(nullptr, nullptr, "All", "Tutti")
++        const QString label = kind == 0 ? ngTr("All", "Tutti")
 +                                        : ngLabel(ngFilterKinds[kind].domain, ngFilterKinds[kind].context, ngFilterKinds[kind].label, ngFilterKinds[kind].labelIt);
 +        auto *row = new NgSideRow(QIcon::fromTheme(QString::fromLatin1(ngFilterKinds[kind].icon)), label, QString::number(count), m_ngSideFilters);
 +        row->setCheckable(true);
@@ -3371,7 +3368,7 @@ new file mode 100644
 index 0000000..f493027
 --- /dev/null
 +++ b/src/filewidgets/ngrecentcards.cpp
-@@ -0,0 +1,1151 @@
+@@ -0,0 +1,1156 @@
 +/*
 +    This file is part of the KDE libraries (kio-ng)
 +    SPDX-FileCopyrightText: 2026 Morzilla
@@ -3379,6 +3376,7 @@ index 0000000..f493027
 +    SPDX-License-Identifier: LGPL-2.0-or-later
 +*/
 +#include "ngrecentcards_p.h"
++#include "ngtext_p.h"
 +
 +
 +#include <KLocalizedString>
@@ -3412,11 +3410,16 @@ index 0000000..f493027
 +
 +namespace
 +{
-+// (what Dolphin NG's own helpers give this code there)
-+QString ngTr(const char *english, const char *italian)
++// who did it: ng-recent says it apart from the text, which is in the language of the desktop. (The releases before that
++// did not, and wrote the text in English or Italian: it is read out of it)
++QString byWhom(const KIO::UDSEntry &entry)
 +{
-+    static const bool it = KLocalizedString::languages().value(0).startsWith(QLatin1String("it"));
-+    return QString::fromUtf8(it ? italian : english);
++    if (entry.contains(KIO::UDSEntry::UDS_EXTRA + 16)) {
++        return entry.stringValue(KIO::UDSEntry::UDS_EXTRA + 16);
++    }
++    static const QRegularExpression who(QStringLiteral(" (?:con|with) (.+)$|, (?:automatico|automatic)(?: \\((.+)\\))?$"));
++    const auto match = who.match(entry.stringValue(KIO::UDSEntry::UDS_COMMENT));
++    return match.captured(1).isEmpty() ? match.captured(2) : match.captured(1);
 +}
 +
 +bool ngIsDark(const QPalette &palette)
@@ -3753,6 +3756,7 @@ index 0000000..f493027
 +            e.count = entry.stringValue(KIO::UDSEntry::UDS_EXTRA + 10).toInt();
 +            e.made = entry.stringValue(KIO::UDSEntry::UDS_EXTRA + 14).toInt();
 +            e.automatic = hue == 7;
++            e.by = byWhom(entry);
 +            e.id = e.group ? e.url.path().section(QLatin1Char('/'), -1) : QString();
 +            fresh->append(e);
 +        });
@@ -3810,6 +3814,7 @@ index 0000000..f493027
 +            e.size = entry.numberValue(KIO::UDSEntry::UDS_SIZE, -1);
 +            e.when = entry.numberValue(KIO::UDSEntry::UDS_ACCESS_TIME, 0);
 +            e.hue = hue;
++            e.by = byWhom(entry);
 +            fresh->append(e);
 +        });
 +    });
@@ -4044,7 +4049,7 @@ index 0000000..f493027
 +    if (entry.group) {
 +        // how many files, on a pill
 +        painter.setFont(bold);
-+        const QString count = QLocale().toString(entry.count) + QLatin1Char(' ') + (entry.count == 1 ? ngTr("file", "file") : ngTr("files", "file"));
++        const QString count = QLocale().toString(entry.count) + QLatin1Char(' ') + ngTrn(entry.count, "file", "files", "file", "file");
 +        const int pillW = boldMetrics.horizontalAdvance(count) + 22, pillH = boldMetrics.height() + 8;
 +        const QRectF pill(infoRight - pillW, midY - pillH / 2.0, pillW, pillH);
 +        painter.setPen(QPen(faded(ink, 0.16), 1));
@@ -4055,24 +4060,23 @@ index 0000000..f493027
 +        nameRight = int(pill.left()) - 16;
 +    } else if (room) {
 +        // what happened; the application that did it stands out
-+        static const QRegularExpression byWhom(QStringLiteral("^(.*? (?:con|with) |.*?\\()(.+?)(\\)?)$"));
 +        const QString what = smallMetrics.elidedText(entry.what, Qt::ElideRight, infoRight - whatLeft);
-+        const auto match = byWhom.match(what);
++        const int byAt = entry.by.isEmpty() ? -1 : int(what.lastIndexOf(entry.by));
 +        const int baseline = midY + (smallMetrics.ascent() - smallMetrics.descent()) / 2;
 +        painter.setFont(small);
-+        if (match.hasMatch() && what == entry.what) {
++        if (byAt >= 0 && what == entry.what) {
 +            painter.setPen(dim);
-+            painter.drawText(whatLeft, baseline, match.captured(1));
-+            int at = whatLeft + smallMetrics.horizontalAdvance(match.captured(1));
++            painter.drawText(whatLeft, baseline, what.left(byAt));
++            int at = whatLeft + smallMetrics.horizontalAdvance(what.left(byAt));
 +            QFont strong = small;
 +            strong.setWeight(QFont::DemiBold);
 +            painter.setFont(strong);
 +            painter.setPen(hue);
-+            painter.drawText(at, baseline, match.captured(2));
-+            at += QFontMetrics(strong).horizontalAdvance(match.captured(2));
++            painter.drawText(at, baseline, entry.by);
++            at += QFontMetrics(strong).horizontalAdvance(entry.by);
 +            painter.setFont(small);
 +            painter.setPen(dim);
-+            painter.drawText(at, baseline, match.captured(3));
++            painter.drawText(at, baseline, what.mid(byAt + entry.by.size()));
 +        } else {
 +            painter.setPen(entry.hue >= 0 && entry.hue != 5 ? hue : dim);
 +            painter.drawText(whatLeft, baseline, what);
@@ -4083,14 +4087,12 @@ index 0000000..f493027
 +    QString title = entry.name;
 +    QString under = homed(entry.group ? entry.path : QFileInfo(entry.path).path());
 +    if (entry.group) {
-+        title = (entry.made == 1 ? ngTr("New files in ", "Nuovi file in ") : entry.made == 2 ? ngTr("Files added to ", "File aggiunti in ") : ngTr("Files modified in ", "File modificati in "))
-+            + entry.name;
-+        static const QRegularExpression who(QStringLiteral(" (?:con|with) (.+)$|, (?:automatico|automatic)(?: \\((.+)\\))?$"));
-+        const auto match = who.match(entry.what);
-+        if (match.hasMatch()) {
-+            under += QStringLiteral(" · ")
-+                + (match.captured(1).isEmpty() ? ngTr("automatic", "automatico") + (match.captured(2).isEmpty() ? QString() : QStringLiteral(" (") + match.captured(2) + QLatin1Char(')'))
-+                                               : ngTr("with ", "con ") + match.captured(1));
++        title = (entry.made == 1 ? ngTr("New files in %1", "Nuovi file in %1") : entry.made == 2 ? ngTr("Files added to %1", "File aggiunti in %1") : ngTr("Files modified in %1", "File modificati in %1"))
++                    .arg(entry.name);
++        if (entry.automatic) {
++            under += QStringLiteral(" · ") + ngTr("automatic", "automatico") + (entry.by.isEmpty() ? QString() : QStringLiteral(" (") + entry.by + QLatin1Char(')'));
++        } else if (!entry.by.isEmpty()) {
++            under += QStringLiteral(" · ") + ngTr("with %1", "con %1").arg(entry.by);
 +        }
 +    } else if (!room) {
 +        under = entry.what + QStringLiteral(" · ") + under;
@@ -4124,11 +4126,11 @@ index 0000000..f493027
 +    if (!entry.loaded) {
 +        lead = ngTr("Reading…", "Lettura…");
 +    } else if (more > 0) {
-+        lead = m_kinds != 0 ? ngTr("and %1 more of this kind", "e altri %1 di questo tipo").arg(QLocale().toString(more))
-+                            : ngTr("and %1 more files", "e altri %1 file").arg(QLocale().toString(more));
++        lead = m_kinds != 0 ? ngTrn(more, "and %1 more of this kind", "and %1 more of this kind", "e altri %1 di questo tipo", "e altri %1 di questo tipo").arg(QLocale().toString(more))
++                            : ngTrn(more, "and %1 more file", "and %1 more files", "e %1 altro file", "e altri %1 file").arg(QLocale().toString(more));
 +    } else if (m_kinds != 0 && entry.listed < entry.count) {
 +        // (the first files of a long operation are listed one by one: the kinds were looked for among those)
-+        lead = ngTr("looked for among the first %1 files", "cercati tra i primi %1 file").arg(QLocale().toString(entry.listed));
++        lead = ngTrn(entry.listed, "looked for among the first %1 file", "looked for among the first %1 files", "cercati tra i primi %1 file", "cercati tra i primi %1 file").arg(QLocale().toString(entry.listed));
 +    }
 +    if (!lead.isEmpty()) {
 +        painter.setPen(faded(ink, 0.62));
@@ -4528,7 +4530,7 @@ new file mode 100644
 index 0000000..22252c8
 --- /dev/null
 +++ b/src/filewidgets/ngrecentcards_p.h
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,166 @@
 +/*
 +    This file is part of the KDE libraries (kio-ng)
 +    SPDX-FileCopyrightText: 2026 Morzilla
@@ -4621,6 +4623,7 @@ index 0000000..22252c8
 +        QString path; // the real file or, for an operation, the folder its files are in
 +        QUrl url; // what to list for an operation, what to open for a file
 +        QString what; // "Modified with GIMP"
++        QString by; // "GIMP"
 +        QString mime;
 +        qint64 size = -1;
 +        qint64 when = 0; // seconds
@@ -4694,3 +4697,843 @@ index 0000000..22252c8
 +    QString m_stamp;
 +    QTimer *m_refresh;
 +};
+diff --git a/src/filewidgets/ngcatalogue.h b/src/filewidgets/ngcatalogue.h
+new file mode 100644
+--- /dev/null
++++ b/src/filewidgets/ngcatalogue.h
+@@ -0,0 +1,394 @@
++/*
++ * SPDX-FileCopyrightText: 2026 Morzilla
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++// The catalogues of the NG texts. English and Italian are written in the code; this finds the other languages: gettext's
++// .mo files in the languages' folders (Breeze NG, Dolphin NG), or the .po files themselves, put in the program as Qt
++// resources (Dialog NG, ng-recent, KWin NG: nothing to install beside them). The same file in all of them.
++//
++// The file is read here and not through gettext: gettext goes by the LANGUAGE variable of the process, which KDE's i18n
++// changes for a moment at each of its own lookups, under a lock of its own (a thread asking meanwhile got another
++// language); it passes over English when a language after it has a catalogue; and it finds nothing where the system has
++// not the language's locale. Read once, then only looked at: safe from any thread.
++
++#pragma once
++
++#ifndef NG_CATALOGUE_NO_KI18N // (a program without KDE's i18n: the languages are then read from the environment)
++#include <KLocalizedString>
++#endif
++
++#include <QByteArray>
++#include <QFile>
++#include <QHash>
++#include <QList>
++#include <QString>
++#include <QStringList>
++#include <QtEndian>
++
++#include <cstring>
++
++class NgCatalogue
++{
++public:
++    // folder: where the languages' folders are (share/locale), or a folder of resources (":/...") with <language>.po files.
++    // NG_LOCALEDIR stands in for it: a catalogue tried before it is installed
++    NgCatalogue(const char *name, const char *folder)
++    {
++        const QString asked = qEnvironmentVariable("NG_LOCALEDIR");
++        const QString base = asked.isEmpty() ? QString::fromUtf8(folder) : asked;
++        const QStringList languages = sessionLanguages();
++        for (const QString &language : languages) {
++            if (language.startsWith(QLatin1String("en")) || language == QLatin1String("C")) {
++                return; // (the texts of the code)
++            }
++            if (language == QLatin1String("it") || language.startsWith(QLatin1String("it_"))) {
++                m_italian = true;
++                return;
++            }
++            // "pt_BR", then "pt"; "sr@latin", then "sr"
++            for (QString tried = language; !tried.isEmpty();) {
++                if (load(base.startsWith(QLatin1Char(':')) ? QStringLiteral("%1/%2.po").arg(base, tried)
++                                                           : QStringLiteral("%1/%2/LC_MESSAGES/%3.mo").arg(base, tried, QString::fromUtf8(name)))) {
++                    return;
++                }
++                const int cut = qMax(tried.lastIndexOf(QLatin1Char('_')), tried.lastIndexOf(QLatin1Char('@')));
++                tried.truncate(qMax(0, cut));
++            }
++        }
++    }
++
++    QString text(const char *english, const char *italian) const
++    {
++        if (m_italian) {
++            return QString::fromUtf8(italian);
++        }
++        const QByteArray found = m_texts.isEmpty() ? QByteArray() : form(m_texts.value(QByteArray::fromRawData(english, int(std::strlen(english)))), 0);
++        return found.isEmpty() ? QString::fromUtf8(english) : QString::fromUtf8(found);
++    }
++
++    QString text(const char *context, const char *english, const char *italian) const
++    {
++        if (m_italian) {
++            return QString::fromUtf8(italian);
++        }
++        const QByteArray found = m_texts.isEmpty() ? QByteArray() : form(m_texts.value(QByteArray(context) + '\004' + english), 0);
++        return found.isEmpty() ? QString::fromUtf8(english) : QString::fromUtf8(found);
++    }
++
++    QString text(qint64 count, const char *one, const char *many, const char *oneItalian, const char *manyItalian) const
++    {
++        if (m_italian) {
++            return QString::fromUtf8(count == 1 ? oneItalian : manyItalian);
++        }
++        const QByteArray found = m_texts.isEmpty() ? QByteArray() : form(m_texts.value(QByteArray::fromRawData(one, int(std::strlen(one)))), plural(qAbs(count)));
++        return found.isEmpty() ? QString::fromUtf8(count == 1 ? one : many) : QString::fromUtf8(found);
++    }
++
++    // which form a number takes: the rule of the catalogue's header ("plural=n%10==1 && n%100!=11 ? 0 : ...", C's operators)
++    int plural(qint64 count) const
++    {
++        const char *at = m_rule.constData();
++        const qint64 result = m_rule.isEmpty() ? (count == 1 ? 0 : 1) : choice(at, count);
++        return result < 0 || result > 99 ? 99 : int(result); // (a form that is not there: the English text, see form())
++    }
++
++private:
++    static QStringList sessionLanguages()
++    {
++#ifndef NG_CATALOGUE_NO_KI18N
++        return KLocalizedString::languages();
++#else
++        // (as gettext does: the locale, and before it the list of LANGUAGE, unless the locale is the plain one)
++        QString locale;
++        for (const char *name : {"LC_ALL", "LC_MESSAGES", "LANG"}) {
++            if (locale = qEnvironmentVariable(name); !locale.isEmpty()) {
++                break;
++            }
++        }
++        auto plain = [](const QString &one) {
++            return one.section(QLatin1Char('.'), 0, 0);
++        };
++        if (locale.isEmpty() || plain(locale) == QLatin1String("C") || plain(locale) == QLatin1String("POSIX")) {
++            return {};
++        }
++        QStringList languages;
++        const QStringList asked = qEnvironmentVariable("LANGUAGE").split(QLatin1Char(':'), Qt::SkipEmptyParts) + QStringList{locale};
++        for (const QString &one : asked) {
++            languages << plain(one);
++        }
++        return languages;
++#endif
++    }
++
++    static QByteArray form(const QByteArray &texts, int index)
++    {
++        int from = 0;
++        for (int i = 0; i < index; ++i) {
++            const int end = texts.indexOf('\0', from);
++            if (end < 0) {
++                return QByteArray();
++            }
++            from = end + 1;
++        }
++        const int end = texts.indexOf('\0', from);
++        return texts.mid(from, end < 0 ? -1 : end - from);
++    }
++
++    bool load(const QString &path)
++    {
++        m_rule.clear();
++        QFile file(path);
++        if (!file.open(QIODevice::ReadOnly)) {
++            return false;
++        }
++        const QByteArray data = file.readAll();
++        if (path.endsWith(QLatin1String(".po"))) {
++            return readPo(data);
++        }
++        if (data.size() < 28) {
++            return false;
++        }
++        const quint32 magic = qFromLittleEndian<quint32>(data.constData());
++        if (magic != 0x950412deu && magic != 0xde120495u) {
++            return false;
++        }
++        const bool little = magic == 0x950412deu;
++        auto number = [&data, little](quint64 at) -> quint32 {
++            if (at + 4 > quint64(data.size())) {
++                return 0;
++            }
++            return little ? qFromLittleEndian<quint32>(data.constData() + at) : qFromBigEndian<quint32>(data.constData() + at);
++        };
++        auto piece = [&data, &number](quint64 entry) -> QByteArray {
++            const quint64 length = number(entry), at = number(entry + 4);
++            return at + length <= quint64(data.size()) ? data.mid(int(at), int(length)) : QByteArray();
++        };
++        const quint32 count = number(8);
++        const quint64 originals = number(12), translations = number(16);
++        if (originals + quint64(count) * 8 > quint64(data.size()) || translations + quint64(count) * 8 > quint64(data.size())) {
++            return false;
++        }
++        for (quint32 i = 0; i < count; ++i) {
++            const QByteArray original = piece(originals + quint64(i) * 8), translation = piece(translations + quint64(i) * 8);
++            keep(original, translation);
++        }
++        return !m_texts.isEmpty();
++    }
++
++    void keep(const QByteArray &original, const QByteArray &translation)
++    {
++        if (original.isEmpty()) { // the header
++            const int rule = translation.indexOf("plural=", translation.indexOf("Plural-Forms:"));
++            if (translation.contains("Plural-Forms:") && rule >= 0) {
++                m_rule = translation.mid(rule + 7);
++                const int end = m_rule.indexOf(';');
++                m_rule.truncate(end < 0 ? qMax(0, int(m_rule.indexOf('\n'))) : end);
++                if (m_rule.size() > 1000) { // (the longest in use has some 200: not one to exhaust the stack with)
++                    m_rule.clear();
++                }
++            }
++            return;
++        }
++        // (a text with a plural is kept under its singular)
++        const int end = original.indexOf('\0');
++        m_texts.insert(end < 0 ? original : original.left(end), translation);
++    }
++
++    // a .po file as it is written: each text as msgfmt would give it, without the ones marked as guesses (fuzzy)
++    bool readPo(const QByteArray &data)
++    {
++        QByteArray context, original, translation;
++        QByteArray *field = nullptr;
++        bool hasContext = false, fuzzy = false, any = false;
++        auto finish = [&] {
++            if (any && !fuzzy && !translation.isEmpty() && !translation.startsWith('\0')) {
++                keep(hasContext ? context + '\004' + original : original, translation);
++            }
++            context.clear();
++            original.clear();
++            translation.clear();
++            field = nullptr;
++            hasContext = fuzzy = any = false;
++        };
++        QByteArray ignored; // (the plural's English: the singular finds the text)
++        const QList<QByteArray> lines = data.split('\n');
++        for (const QByteArray &raw : lines) {
++            const QByteArray line = raw.trimmed();
++            if (line.isEmpty()) {
++                finish();
++                continue;
++            }
++            if (line.startsWith('#')) {
++                fuzzy = fuzzy || (line.startsWith("#,") && line.contains("fuzzy"));
++                continue;
++            }
++            const int open = line.indexOf('"'), close = line.lastIndexOf('"');
++            if (open < 0 || close <= open) {
++                continue;
++            }
++            if (line.startsWith("msgctxt")) {
++                field = &context;
++                hasContext = true;
++            } else if (line.startsWith("msgid_plural")) {
++                ignored.clear();
++                field = &ignored;
++            } else if (line.startsWith("msgid")) {
++                field = &original;
++                any = true;
++            } else if (line.startsWith("msgstr")) {
++                if (field == &translation) {
++                    translation += '\0'; // (the next form)
++                }
++                field = &translation;
++            }
++            if (field) {
++                for (int i = open + 1; i < close; ++i) {
++                    char c = line.at(i);
++                    if (c == '\\' && i + 1 < close) {
++                        c = line.at(++i);
++                        c = c == 'n' ? '\n' : c == 't' ? '\t' : c;
++                    }
++                    *field += c;
++                }
++            }
++        }
++        finish();
++        return !m_texts.isEmpty();
++    }
++
++    // the rule's expression, read as it is worked out: from what binds least to what binds most
++    static void blanks(const char *&at)
++    {
++        while (*at == ' ' || *at == '\t') {
++            ++at;
++        }
++    }
++    static bool take(const char *&at, const char *sign)
++    {
++        blanks(at);
++        const std::size_t length = std::strlen(sign);
++        if (std::strncmp(at, sign, length) != 0) {
++            return false;
++        }
++        at += length;
++        return true;
++    }
++    static qint64 choice(const char *&at, qint64 n)
++    {
++        const qint64 condition = either(at, n);
++        if (!take(at, "?")) {
++            return condition;
++        }
++        const qint64 yes = choice(at, n);
++        take(at, ":");
++        const qint64 no = choice(at, n);
++        return condition ? yes : no;
++    }
++    static qint64 either(const char *&at, qint64 n)
++    {
++        qint64 value = both(at, n);
++        while (take(at, "||")) {
++            const qint64 other = both(at, n);
++            value = value || other;
++        }
++        return value;
++    }
++    static qint64 both(const char *&at, qint64 n)
++    {
++        qint64 value = equal(at, n);
++        while (take(at, "&&")) {
++            const qint64 other = equal(at, n);
++            value = value && other;
++        }
++        return value;
++    }
++    static qint64 equal(const char *&at, qint64 n)
++    {
++        qint64 value = compared(at, n);
++        for (;;) {
++            if (take(at, "==")) {
++                value = value == compared(at, n);
++            } else if (take(at, "!=")) {
++                value = value != compared(at, n);
++            } else {
++                return value;
++            }
++        }
++    }
++    static qint64 compared(const char *&at, qint64 n)
++    {
++        qint64 value = sum(at, n);
++        for (;;) {
++            if (take(at, "<=")) {
++                value = value <= sum(at, n);
++            } else if (take(at, ">=")) {
++                value = value >= sum(at, n);
++            } else if (take(at, "<")) {
++                value = value < sum(at, n);
++            } else if (take(at, ">")) {
++                value = value > sum(at, n);
++            } else {
++                return value;
++            }
++        }
++    }
++    static qint64 sum(const char *&at, qint64 n)
++    {
++        qint64 value = product(at, n);
++        for (;;) {
++            if (take(at, "+")) {
++                value += product(at, n);
++            } else if (take(at, "-")) {
++                value -= product(at, n);
++            } else {
++                return value;
++            }
++        }
++    }
++    static qint64 product(const char *&at, qint64 n)
++    {
++        qint64 value = single(at, n);
++        for (;;) {
++            if (take(at, "%")) {
++                const qint64 by = single(at, n);
++                value = by ? value % by : 0;
++            } else if (take(at, "*")) {
++                value *= single(at, n);
++            } else if (take(at, "/")) {
++                const qint64 by = single(at, n);
++                value = by ? value / by : 0;
++            } else {
++                return value;
++            }
++        }
++    }
++    static qint64 single(const char *&at, qint64 n)
++    {
++        blanks(at);
++        if (*at == '!' && at[1] != '=') {
++            ++at;
++            return !single(at, n);
++        }
++        if (*at == '(') {
++            ++at;
++            const qint64 value = choice(at, n);
++            take(at, ")");
++            return value;
++        }
++        if (*at == 'n') {
++            ++at;
++            return n;
++        }
++        qint64 value = 0;
++        while (*at >= '0' && *at <= '9') {
++            value = value * 10 + (*at++ - '0');
++        }
++        return value;
++    }
++
++    bool m_italian = false;
++    QHash<QByteArray, QByteArray> m_texts;
++    QByteArray m_rule;
++};
+diff --git a/src/filewidgets/ngtext_p.h b/src/filewidgets/ngtext_p.h
+new file mode 100644
+--- /dev/null
++++ b/src/filewidgets/ngtext_p.h
+@@ -0,0 +1,42 @@
++/*
++    This file is part of the KDE libraries (kio-ng)
++    SPDX-FileCopyrightText: 2026 Morzilla
++
++    SPDX-License-Identifier: LGPL-2.0-or-later
++*/
++
++// The texts of Dialog NG: in English and in Italian in the code, the other languages in ng-po/<language>.po, which are put in
++// the library (see po/README.md in github.com/Morzilla/dialog-ng). The texts must be written out in the call.
++
++#ifndef NGTEXT_P_H
++#define NGTEXT_P_H
++
++#include "ngcatalogue.h"
++
++inline const NgCatalogue &ngCatalogue()
++{
++    static const NgCatalogue texts("dialog-ng", ":/dialog-ng-po");
++    return texts;
++}
++
++inline QString ngTr(const char *english, const char *italian)
++{
++    return ngCatalogue().text(english, italian);
++}
++
++// the same, with a word on what it is about: for an English text that other languages say in two ways
++inline QString ngTrc(const char *context, const char *english, const char *italian)
++{
++    return ngCatalogue().text(context, english, italian);
++}
++
++// a text that goes with a number, in the form that number asks for; "%1" is filled in by the caller
++inline QString ngTrn(qint64 count, const char *one, const char *many, const char *oneItalian, const char *manyItalian)
++{
++    return ngCatalogue().text(count, one, many, oneItalian, manyItalian);
++}
++
++// (a text of a table, for po/update.sh to find)
++#define NG_TEXT(english) english
++
++#endif
+diff --git a/src/filewidgets/ng-po/ru.po b/src/filewidgets/ng-po/ru.po
+new file mode 100644
+--- /dev/null
++++ b/src/filewidgets/ng-po/ru.po
+@@ -0,0 +1,389 @@
++# Russian translations for dialog-ng package.
++# Copyright (C) 2026 THE dialog-ng'S COPYRIGHT HOLDER
++# This file is distributed under the same license as the dialog-ng package.
++# Automatically generated, 2026.
++#
++msgid ""
++msgstr ""
++"Project-Id-Version: dialog-ng\n"
++"Report-Msgid-Bugs-To: https://github.com/Morzilla/dialog-ng/issues\n"
++"POT-Creation-Date: 2026-12-17 14:52+0100\n"
++"PO-Revision-Date: 2026-12-17 14:46+0100\n"
++"Last-Translator: Automatically generated\n"
++"Language-Team: none\n"
++"Language: ru\n"
++"MIME-Version: 1.0\n"
++"Content-Type: text/plain; charset=UTF-8\n"
++"Content-Transfer-Encoding: 8bit\n"
++"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
++
++#: ⁨standard input⁩:65
++msgid "today"
++msgstr "сегодня"
++
++#: ⁨standard input⁩:68
++msgid "yesterday"
++msgstr "вчера"
++
++#: ⁨standard input⁩:71
++#, qt-format
++msgid "%1 day ago"
++msgid_plural "%1 days ago"
++msgstr[0] "%1 день назад"
++msgstr[1] "%1 дня назад"
++msgstr[2] "%1 дней назад"
++
++#: ⁨standard input⁩:74
++#, qt-format
++msgid "%1 month ago"
++msgid_plural "%1 months ago"
++msgstr[0] "%1 месяц назад"
++msgstr[1] "%1 месяца назад"
++msgstr[2] "%1 месяцев назад"
++
++#: ⁨standard input⁩:76
++#, qt-format
++msgid "%1 year ago"
++msgid_plural "%1 years ago"
++msgstr[0] "%1 год назад"
++msgstr[1] "%1 года назад"
++msgstr[2] "%1 лет назад"
++
++#: ⁨standard input⁩:107 ⁨standard input⁩:2710
++msgid "Pinned"
++msgstr "Закреплённые"
++
++#: ⁨standard input⁩:110 ⁨standard input⁩:135 ⁨standard input⁩:138
++msgid "Folders"
++msgstr "Папки"
++
++#: ⁨standard input⁩:118 ⁨standard input⁩:3392
++msgid "Today"
++msgstr "Сегодня"
++
++#: ⁨standard input⁩:121 ⁨standard input⁩:3392
++msgid "Yesterday"
++msgstr "Вчера"
++
++#: ⁨standard input⁩:124
++msgid "This week"
++msgstr "На этой неделе"
++
++#: ⁨standard input⁩:127
++msgid "This month"
++msgstr "В этом месяце"
++
++#: ⁨standard input⁩:130
++msgid "This year"
++msgstr "В этом году"
++
++#: ⁨standard input⁩:132
++msgctxt "the group after this year"
++msgid "Earlier"
++msgstr "Ранее"
++
++#: ⁨standard input⁩:141
++msgid "Small (under 1 MiB)"
++msgstr "Маленькие (менее 1 МиБ)"
++
++#: ⁨standard input⁩:144
++msgid "Medium (1 to 100 MiB)"
++msgstr "Средние (от 1 до 100 МиБ)"
++
++#: ⁨standard input⁩:146
++msgid "Large (over 100 MiB)"
++msgstr "Большие (более 100 МиБ)"
++
++#: ⁨standard input⁩:379
++msgid "item"
++msgid_plural "items"
++msgstr[0] "объект"
++msgstr[1] "объекта"
++msgstr[2] "объектов"
++
++#: ⁨standard input⁩:813
++#, qt-format
++msgid "%1 item"
++msgid_plural "%1 items"
++msgstr[0] "%1 объект"
++msgstr[1] "%1 объекта"
++msgstr[2] "%1 объектов"
++
++#: ⁨standard input⁩:813 ⁨standard input⁩:815
++msgid "Folder"
++msgstr "Папка"
++
++#: ⁨standard input⁩:833
++#, qt-format
++msgid "Created %1"
++msgstr "Создан %1"
++
++#: ⁨standard input⁩:833
++#, qt-format
++msgid "Modified %1"
++msgstr "Изменён %1"
++
++#: ⁨standard input⁩:1826
++#, qt-format
++msgid "%1 free"
++msgstr "свободно %1"
++
++#: ⁨standard input⁩:2099
++msgid "Code and data"
++msgstr "Код и данные"
++
++#: ⁨standard input⁩:2110 ⁨standard input⁩:2758
++msgid "Filters"
++msgstr "Фильтры"
++
++#: ⁨standard input⁩:2279
++msgid "Sort by Date Created"
++msgstr "Сортировать по дате создания"
++
++#: ⁨standard input⁩:2280
++msgid "Sort by Date Modified"
++msgstr "Сортировать по дате изменения"
++
++#: ⁨standard input⁩:2309 ⁨standard input⁩:2438
++msgid "Rows"
++msgstr "Строки"
++
++#: ⁨standard input⁩:2310 ⁨standard input⁩:2435
++msgid "Compact rows"
++msgstr "Компактные строки"
++
++#: ⁨standard input⁩:2311
++msgid "Details (columns)"
++msgstr "Таблица (столбцы)"
++
++#: ⁨standard input⁩:2312 ⁨standard input⁩:2437
++msgid "Icons"
++msgstr "Значки"
++
++#: ⁨standard input⁩:2325
++msgid "Quick Preview on Hover"
++msgstr "Быстрый просмотр при наведении"
++
++#: ⁨standard input⁩:2374
++msgid "None"
++msgstr "Нет"
++
++#: ⁨standard input⁩:2375
++msgid "By date"
++msgstr "По дате"
++
++#: ⁨standard input⁩:2376
++msgid "By type"
++msgstr "По типу"
++
++#: ⁨standard input⁩:2377
++msgid "By name"
++msgstr "По имени"
++
++#: ⁨standard input⁩:2378
++msgid "By size"
++msgstr "По размеру"
++
++#: ⁨standard input⁩:2392
++msgid "(in the rows views)"
++msgstr "(в видах со строками)"
++
++#: ⁨standard input⁩:2416
++msgctxt "sorted by the date"
++msgid "Created"
++msgstr "Дата создания"
++
++#: ⁨standard input⁩:2416
++msgctxt "sorted by the date"
++msgid "Modified"
++msgstr "Дата изменения"
++
++#: ⁨standard input⁩:2419
++msgid "Size"
++msgstr "Размер"
++
++#: ⁨standard input⁩:2422
++msgid "Type"
++msgstr "Тип"
++
++#: ⁨standard input⁩:2425
++msgid "Name"
++msgstr "Имя"
++
++#: ⁨standard input⁩:2432
++#, qt-format
++msgid "Sort: %1"
++msgstr "Сортировка: %1"
++
++#: ⁨standard input⁩:2436
++msgid "Details"
++msgstr "Таблица"
++
++#: ⁨standard input⁩:2440
++#, qt-format
++msgid "View: %1"
++msgstr "Вид: %1"
++
++#: ⁨standard input⁩:2444
++#, qt-format
++msgid "Filters: %1"
++msgstr "Фильтры: %1"
++
++#: ⁨standard input⁩:2447
++#, qt-format
++msgid "Groups: %1"
++msgstr "Группы: %1"
++
++#: ⁨standard input⁩:2448
++msgctxt "no groups"
++msgid "none"
++msgstr "нет"
++
++#: ⁨standard input⁩:2516
++msgctxt "files that were"
++msgid "Created"
++msgstr "Созданные"
++
++#: ⁨standard input⁩:2516
++msgctxt "files that were"
++msgid "Modified"
++msgstr "Изменённые"
++
++#: ⁨standard input⁩:2516
++msgctxt "files that were"
++msgid "Opened"
++msgstr "Открытые"
++
++#: ⁨standard input⁩:2526
++msgid "By me"
++msgstr "Мной"
++
++#: ⁨standard input⁩:2529
++msgid "By others"
++msgstr "Другими"
++
++#: ⁨standard input⁩:2547 ⁨standard input⁩:2792
++msgid "All"
++msgstr "Все"
++
++#: ⁨standard input⁩:3528
++msgid "DIR"
++msgstr "DIR"
++
++#: ⁨standard input⁩:3551
++msgid "file"
++msgid_plural "files"
++msgstr[0] "файл"
++msgstr[1] "файла"
++msgstr[2] "файлов"
++
++#: ⁨standard input⁩:3589
++#, qt-format
++msgid "New files in %1"
++msgstr "Новые файлы в %1"
++
++#: ⁨standard input⁩:3589
++#, qt-format
++msgid "Files added to %1"
++msgstr "Файлы добавлены в %1"
++
++#: ⁨standard input⁩:3589
++#, qt-format
++msgid "Files modified in %1"
++msgstr "Файлы изменены в %1"
++
++#: ⁨standard input⁩:3592
++msgid "automatic"
++msgstr "автоматически"
++
++#: ⁨standard input⁩:3594
++#, qt-format
++msgid "with %1"
++msgstr "с помощью %1"
++
++#: ⁨standard input⁩:3626
++msgid "Reading…"
++msgstr "Чтение…"
++
++#: ⁨standard input⁩:3628
++#, qt-format
++msgid "and %1 more of this kind"
++msgid_plural "and %1 more of this kind"
++msgstr[0] "и ещё %1 такого же вида"
++msgstr[1] "и ещё %1 такого же вида"
++msgstr[2] "и ещё %1 такого же вида"
++
++#: ⁨standard input⁩:3629
++#, qt-format
++msgid "and %1 more file"
++msgid_plural "and %1 more files"
++msgstr[0] "и ещё %1 файл"
++msgstr[1] "и ещё %1 файла"
++msgstr[2] "и ещё %1 файлов"
++
++#: ⁨standard input⁩:3632
++#, qt-format
++msgid "looked for among the first %1 file"
++msgid_plural "looked for among the first %1 files"
++msgstr[0] "искали среди первого %1 файла"
++msgstr[1] "искали среди первых %1 файлов"
++msgstr[2] "искали среди первых %1 файлов"
++
++#: ⁨standard input⁩:3646
++#, qt-format
++msgid "Show the first %1"
++msgstr "Показать первые %1"
++
++#: ⁨standard input⁩:3646
++msgid "Show all"
++msgstr "Показать все"
++
++#: ⁨standard input⁩:3648 ⁨standard input⁩:3996
++msgid "Open the folder"
++msgstr "Открыть папку"
++
++#: ⁨standard input⁩:3649
++msgid "Hide this operation"
++msgstr "Скрыть эту операцию"
++
++#: ⁨standard input⁩:3650 ⁨standard input⁩:4009
++msgid "Always leave this folder out"
++msgstr "Всегда исключать эту папку"
++
++#: ⁨standard input⁩:3681
++msgid "Reading what happened lately…"
++msgstr "Чтение недавних событий…"
++
++#: ⁨standard input⁩:3682
++msgid "Nothing happened lately"
++msgstr "За последнее время ничего не произошло"
++
++#: ⁨standard input⁩:3683
++msgid "Nothing of this kind lately"
++msgstr "За последнее время ничего такого вида"
++
++#: ⁨standard input⁩:3708
++#, qt-format
++msgid "Only what is in %1"
++msgstr "Только то, что находится в %1"
++
++#: ⁨standard input⁩:3709
++msgid "Show everything"
++msgstr "Показать всё"
++
++#: ⁨standard input⁩:3992
++msgid "Open"
++msgstr "Открыть"
++
++#: ⁨standard input⁩:3996
++msgid "Open the folder it is in"
++msgstr "Открыть содержащую папку"
++
++#: ⁨standard input⁩:4000
++msgid "Copy the path"
++msgstr "Копировать путь"
++
++#: ⁨standard input⁩:4017
++#, qt-format
++msgid "Always leave this type of file out (*.%1)"
++msgstr "Всегда исключать файлы этого типа (*.%1)"
