@@ -10,7 +10,7 @@ index 295c2c9..9f9ec19 100644
    kdiroperatoriconview.cpp
    kdirsortfilterproxymodel.cpp #used in combination with kdirmodel.cpp
    kencodingfiledialog.cpp
-@@ -117,6 +118,12 @@ target_link_libraries(KF6KIOFileWidgets
+@@ -117,7 +118,13 @@ target_link_libraries(KF6KIOFileWidgets
      KF6::ConfigGui
      KF6::BookmarksWidgets
      KF6::ColorScheme
@@ -23,6 +23,7 @@ index 295c2c9..9f9ec19 100644
 +endif()
  
  ecm_generate_headers(KIOFileWidgets_HEADERS
+   HEADER_NAMES
 diff --git a/src/filewidgets/kdiroperator.cpp b/src/filewidgets/kdiroperator.cpp
 index 8dd0dd3..4ecc8c4 100644
 --- a/src/filewidgets/kdiroperator.cpp
