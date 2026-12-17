@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-%global commit      ca0dc37cddb39de6c5317695cad94d3c151e57ef
+%global commit      95e6e37b397513cc8dd65a39af5aa9db53c7df7a
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 %global snapdate    202612161234
 # built from the KIO release Fedora ships (44 and 45 have the same one): the patched library must match the installed one
@@ -108,6 +108,10 @@ EOT
 %config(noreplace) %{_sysconfdir}/xdg/plasma-workspace/env/dialog-ng.sh
 
 %changelog
+* Thu Dec 17 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 6.33.0^202612161234git95e6e37-1
+- Translations: a .po file per language in the library; Russian
+- The program that did something to a recent file, whatever the language
+
 * Wed Dec 16 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 6.33.0^202612161234gitca0dc37-1
 - Built for KDE Frameworks 6.33, which Fedora 44 and 45 have now: with the last packages the stock dialog had come back
 
