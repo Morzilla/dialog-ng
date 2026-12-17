@@ -15,7 +15,7 @@ To try it without building again:
 
     mkdir -p ~/ng-locale/ru/LC_MESSAGES
     msgfmt po/ru.po -o ~/ng-locale/ru/LC_MESSAGES/dialog-ng.mo
-    NG_LOCALEDIR=~/ng-locale ./dialog-ng run kdialog --getopenfilename ~
+    LANGUAGE=ru LC_ALL=ru_RU.UTF-8 NG_LOCALEDIR=~/ng-locale ./dialog-ng run kdialog --getopenfilename ~
 
 After changing texts in the patch, or a language: `po/update.sh`, which also puts the languages and the two headers of this folder in
 the patches. How much is translated: `po/update.sh --check`.
