@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-%global commit      b7ceb6337f696c9865f3af0e9270d53048c7b4be
+%global commit      b60bc6f65cb08b5cb747ea8ed9dab59911a02c47
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
-%global snapdate    202612171527
+%global snapdate    202612301425
 # built from the KIO release Fedora ships (44 and 45 have the same one): the patched library must match the installed one
 %global kio         6.33.0
 %global ngprefix    /opt/ng/dialog-ng
@@ -108,6 +108,9 @@ EOT
 %config(noreplace) %{_sysconfdir}/xdg/plasma-workspace/env/dialog-ng.sh
 
 %changelog
+* Wed Dec 30 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 6.33.0^202612301425gitb60bc6f-1
+- The sidebar has one card, not two: the theme's own, up to the window's edges if so set
+
 * Thu Dec 17 2026 Morzilla <3956663+Morzilla@users.noreply.github.com> - 6.33.0^202612171527gitb7ceb63-1
 - Translations: a .po file per language in the library; Russian
 - The program that did something to a recent file, whatever the language
